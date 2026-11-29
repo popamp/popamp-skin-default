@@ -575,18 +575,19 @@ colors = [
 ]
 
 [title]
-letters = "plugin/letters.svg"
-inactive_letters = "plugin/letters-dull.svg"
+letters = "title/letters.svg"
+inactive_letters = "title/letters-dull.svg"
 
 [bars.title]
 height = 14
-left = { normal = { file = "plugin/bar-left.svg", area = [0, 0, 9, 14] }, inactive = { file = "plugin/bar-left.svg", area = [0, 15, 9, 14] } }
-left_fill = { normal = { file = "plugin/bar-fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "plugin/bar-fill.svg", area = [0, 15, 8, 14] } }
-title_left = { normal = { file = "plugin/title-edge.svg", area = [0, 0, 3, 14] }, inactive = { file = "plugin/title-edge.svg", area = [0, 15, 3, 14] } }
-title_back = { normal = { file = "plugin/title-back.svg", area = [0, 0, 9, 14] }, inactive = { file = "plugin/title-back.svg", area = [0, 15, 9, 14] } }
-title_right = { normal = { file = "plugin/title-edge.svg", area = [0, 0, 3, 14] }, inactive = { file = "plugin/title-edge.svg", area = [0, 15, 3, 14] } }
-right_fill = { normal = { file = "plugin/bar-fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "plugin/bar-fill.svg", area = [0, 15, 8, 14] } }
-right = { normal = { file = "plugin/bar-right.svg", area = [0, 0, 25, 14] }, inactive = { file = "plugin/bar-right.svg", area = [0, 15, 25, 14] } }
+left = { normal = { file = "title/left.svg", area = [0, 0, 9, 14] }, inactive = { file = "title/left.svg", area = [0, 15, 9, 14] } }
+left_fill = { normal = { file = "title/fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "title/fill.svg", area = [0, 15, 8, 14] } }
+title_left = { normal = { file = "title/plain.svg", area = [0, 0, 3, 14] }, inactive = { file = "title/plain.svg", area = [0, 15, 3, 14] } }
+title_back = { normal = { file = "title/plain.svg", area = [0, 0, 8, 14] }, inactive = { file = "title/plain.svg", area = [0, 15, 8, 14] } }
+title_right = { normal = { file = "title/plain.svg", area = [0, 0, 3, 14] }, inactive = { file = "title/plain.svg", area = [0, 15, 3, 14] } }
+right_fill = { normal = { file = "title/fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "title/fill.svg", area = [0, 15, 8, 14] } }
+right_buttons = { normal = { file = "title/plain.svg", area = [0, 0, 8, 14] }, inactive = { file = "title/plain.svg", area = [0, 15, 8, 14] } }
+right = { normal = { file = "title/right.svg", area = [0, 0, 2, 14] }, inactive = { file = "title/right.svg", area = [0, 15, 2, 14] } }
 
 [[window]]
 key = "main"
@@ -814,31 +815,8 @@ wheel_scrolls_list = true
 size = [400, 232]
 resize_step = [25, 29]
 cursor = "pnormal"
-
-[[window.normal.element]]
-type = "image"
-rect = [0, 0, 25, 20]
-normal = { file = "pledit.svg", area = [0, 0, 25, 20] }
-inactive = { file = "pledit.svg", area = [0, 21, 25, 20] }
-
-[[window.normal.element]]
-type = "image"
-edges = [25, 0, "end-25", 20]
-normal = { file = "pledit.svg", area = [127, 0, 25, 20] }
-inactive = { file = "pledit.svg", area = [127, 21, 25, 20] }
-fill = "tile"
-
-[[window.normal.element]]
-type = "image"
-edges = ["end-25", 0, "end", 20]
-normal = { file = "ml/title-right.svg", area = [0, 0, 25, 20] }
-inactive = { file = "ml/title-right.svg", area = [0, 21, 25, 20] }
-
-[[window.normal.element]]
-type = "image"
-edges = ["center-50", 0, "center+50", 20]
-normal = { file = "ml/title.svg", area = [0, 0, 100, 20] }
-inactive = { file = "ml/title.svg", area = [0, 21, 100, 20] }
+title_bar = "title"
+title_letters = { normal = { file = "ml/name.svg", area = [0, 0, 64, 14] }, inactive = { file = "ml/name.svg", area = [0, 15, 64, 14] } }
 
 [[window.normal.element]]
 type = "image"
@@ -892,15 +870,21 @@ cursor = "ptbar"
 
 [[window.normal.element]]
 type = "button"
-edges = ["end-20", 3, "end-11", 12]
-pressed = { file = "ml/title-right.svg", area = [0, 42, 9, 9] }
+rect = [11, 3, 9, 9]
+corner = "right"
+gap = [4, 0]
+normal = { file = "title/max.svg", area = [0, 0, 9, 9] }
+pressed = { file = "title/max.svg", area = [9, 0, 9, 9] }
 click = "toggle-library-maximize"
 tip = "Maximize"
 
 [[window.normal.element]]
 type = "button"
-edges = ["end-11", 3, "end-2", 12]
-pressed = { file = "pledit.svg", area = [52, 42, 9, 9] }
+rect = [2, 3, 9, 9]
+corner = "right"
+gap = [4, 0]
+normal = { file = "title/close.svg", area = [0, 0, 9, 9] }
+pressed = { file = "title/close.svg", area = [9, 0, 9, 9] }
 click = "toggle-library-window"
 cursor = "pclose"
 tip = "Close"
@@ -1135,7 +1119,9 @@ cursor = "ptbar"
 type = "button"
 rect = [2, 3, 9, 9]
 corner = "right"
-pressed = { file = "plugin/bar-right.svg", area = [0, 30, 9, 9] }
+gap = [4, 0]
+normal = { file = "title/close.svg", area = [0, 0, 9, 9] }
+pressed = { file = "title/close.svg", area = [9, 0, 9, 9] }
 click = "close-window"
 cursor = "pclose"
 tip = "Close"

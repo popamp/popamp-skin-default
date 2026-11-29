@@ -1,4 +1,4 @@
-"""The playlist's sheet, and the library's title in the same pieces.
+"""The playlist's sheet.
 
 The playlist's frame is cut in pieces the player tiles, so the title strip
 is drawn piece by piece with the same parts the other windows use whole.
@@ -189,13 +189,3 @@ def pledit(p):
     bottom_tile(p)
     vis_piece(p)
     menus(p)
-
-
-# --- the library's title, on the playlist's plate -----------------------------------------------------
-
-LIBRARY = "MEDIA LIBRARY"
-
-
-def ml_title(p):
-    for y, focused in ((0, True), (21, False)):
-        plate(p, 0, y, focused, LIBRARY)
