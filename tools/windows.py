@@ -216,25 +216,27 @@ def volume(at, view="bar"):
 
 
 def plugin_window():
-    """The frame of plug-in windows: the title strip with the plug-in's name and Close, the thin panel round
+    """The frame of plug-in windows: the title bar with the plug-in's name and Close, the thin panel round
     the plug-in's well, and the grip."""
     v, end_w, side, top, bottom = "normal", pg.END_W, pg.SIDE, pg.TOP_H, pg.BOTTOM
     pic = lambda name, x, y, w, h: {"file": f"plugin/{name}.svg", "area": [x, y, w, h]}
-    focus = lambda name, w, h: {"normal": pic(name, 0, 0, w, h), "inactive": pic(name, 0, top + 1, w, h)}
+    focus = lambda name, w: {"normal": pic(name, 0, 0, w, TITLE_H), "inactive": pic(name, 0, TITLE_H + 1, w, TITLE_H)}
     e = ["", "[[window]]", 'key = "plugin"', 'placement = "docked"', 'empty_press = "nothing"',
          "", "[window.normal]", "size = [100, 50]", "resize_step = [1, 1]", 'cursor = "pnormal"']  # fmt: skip
-    e += element("image", (0, 0, end_w, top), v, **focus("top-left", end_w, top))
-    e += element("image", (end_w, 0, f"end-{end_w}", top), v, **focus("top-mid", pg.TILE, top), fill="tile")
-    e += element("image", (f"end-{end_w}", 0, "end", top), v, **focus("top-right", end_w, top))
-    plate = lambda y: pic("plate", 0, y, pg.TITLE_W, TITLE_H)
-    e += element("title", (end_w, 0, f"end-{end_w}", TITLE_H), v, normal=plate(0), inactive=plate(TITLE_H + 1))
+    e += element("title", (0, 0, "end", TITLE_H), v, left=focus("bar-left", pg.CORNER_W), left_fill=focus("bar-fill", pg.TILE),
+                 title_left=focus("title-edge", pg.EDGE_W), title_back=focus("title-back", pg.BACK_W),
+                 title_right=focus("title-edge", pg.EDGE_W), right_fill=focus("bar-fill", pg.TILE),
+                 right=focus("bar-right", end_w))  # fmt: skip
+    e += element("image", (0, TITLE_H, side, top), v, normal="plugin/under-left.svg")
+    e += element("image", (side, TITLE_H, f"end-{side}", top), v, normal="plugin/under-mid.svg", fill="tile")
+    e += element("image", (f"end-{side}", TITLE_H, "end", top), v, normal="plugin/under-right.svg")
     e += element("image", (0, top, side, f"end-{bottom}"), v, normal="plugin/left.svg", fill="tile")
     e += element("image", (f"end-{side}", top, "end", f"end-{bottom}"), v, normal="plugin/right.svg", fill="tile")
     e += element("image", (0, f"end-{bottom}", side, "end"), v, normal="plugin/bottom-left.svg")
     e += element("image", (side, f"end-{bottom}", f"end-{end_w}", "end"), v, normal="plugin/bottom-mid.svg", fill="tile")
     e += element("image", (f"end-{end_w}", f"end-{bottom}", "end", "end"), v, normal="plugin/bottom-right.svg")
     e += element("drag", (0, 0, "end-13", TITLE_H), v, cursor="ptbar")
-    e += element("button", ("end-11", 3, "end-2", 12), v, pressed=pic("top-right", 0, pg.PRESSED_ROW, 9, 9), click="close-window",
+    e += element("button", ("end-11", 3, "end-2", 12), v, pressed=pic("bar-right", 0, pg.PRESSED_ROW, 9, 9), click="close-window",
                  cursor="pclose", tip="Close")  # fmt: skip
     e += element("content", (side, top, f"end-{side}", f"end-{bottom}"), v)
     e += element("resize", ("end-10", "end-10", "end", "end"), v, cursor="psize")

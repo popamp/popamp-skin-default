@@ -1072,29 +1072,31 @@ resize_step = [1, 1]
 cursor = "pnormal"
 
 [[window.normal.element]]
-type = "image"
-rect = [0, 0, 25, 18]
-normal = { file = "plugin/top-left.svg", area = [0, 0, 25, 18] }
-inactive = { file = "plugin/top-left.svg", area = [0, 19, 25, 18] }
+type = "title"
+edges = [0, 0, "end", 14]
+left = { normal = { file = "plugin/bar-left.svg", area = [0, 0, 9, 14] }, inactive = { file = "plugin/bar-left.svg", area = [0, 15, 9, 14] } }
+left_fill = { normal = { file = "plugin/bar-fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "plugin/bar-fill.svg", area = [0, 15, 8, 14] } }
+title_left = { normal = { file = "plugin/title-edge.svg", area = [0, 0, 3, 14] }, inactive = { file = "plugin/title-edge.svg", area = [0, 15, 3, 14] } }
+title_back = { normal = { file = "plugin/title-back.svg", area = [0, 0, 9, 14] }, inactive = { file = "plugin/title-back.svg", area = [0, 15, 9, 14] } }
+title_right = { normal = { file = "plugin/title-edge.svg", area = [0, 0, 3, 14] }, inactive = { file = "plugin/title-edge.svg", area = [0, 15, 3, 14] } }
+right_fill = { normal = { file = "plugin/bar-fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "plugin/bar-fill.svg", area = [0, 15, 8, 14] } }
+right = { normal = { file = "plugin/bar-right.svg", area = [0, 0, 25, 14] }, inactive = { file = "plugin/bar-right.svg", area = [0, 15, 25, 14] } }
 
 [[window.normal.element]]
 type = "image"
-edges = [25, 0, "end-25", 18]
-normal = { file = "plugin/top-mid.svg", area = [0, 0, 8, 18] }
-inactive = { file = "plugin/top-mid.svg", area = [0, 19, 8, 18] }
+rect = [0, 14, 5, 18]
+normal = "plugin/under-left.svg"
+
+[[window.normal.element]]
+type = "image"
+edges = [5, 14, "end-5", 18]
+normal = "plugin/under-mid.svg"
 fill = "tile"
 
 [[window.normal.element]]
 type = "image"
-edges = ["end-25", 0, "end", 18]
-normal = { file = "plugin/top-right.svg", area = [0, 0, 25, 18] }
-inactive = { file = "plugin/top-right.svg", area = [0, 19, 25, 18] }
-
-[[window.normal.element]]
-type = "title"
-edges = [25, 0, "end-25", 14]
-normal = { file = "plugin/plate.svg", area = [0, 0, 9, 14] }
-inactive = { file = "plugin/plate.svg", area = [0, 15, 9, 14] }
+edges = ["end-5", 14, "end", 18]
+normal = "plugin/under-right.svg"
 
 [[window.normal.element]]
 type = "image"
@@ -1132,7 +1134,7 @@ cursor = "ptbar"
 [[window.normal.element]]
 type = "button"
 edges = ["end-11", 3, "end-2", 12]
-pressed = { file = "plugin/top-right.svg", area = [0, 38, 9, 9] }
+pressed = { file = "plugin/bar-right.svg", area = [0, 30, 9, 9] }
 click = "close-window"
 cursor = "pclose"
 tip = "Close"
