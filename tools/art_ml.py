@@ -1,5 +1,4 @@
-"""The media library's own pictures: the display under its title, the panel under its list and its name for
-the shared title bar.
+"""The media library's own pictures: the display under its title, and the panel under its list.
 
 The display lies across the window from the title's lower part to the list's top rim: one well with the play
 state, the clock, the song title and the bit rate at its left, and the visualizer filling the rest. The panel
@@ -9,7 +8,6 @@ on across the pieces. windows.py lays their controls out.
 """
 from art_bar import COLON_ROWS, COLON_X
 from art_pl import BOTTOM, bottom_ground, grip
-from art_title import name_picture
 from parts import TITLE_H, letters, lettered_button, title_button, well
 
 MARGIN, RIGHT_MARGIN = 11, 6  # the wells from the window's left, and to its right
@@ -118,8 +116,6 @@ def bottom_right(p):
     grip(p, w - 3, BOTTOM - 3)
 
 
-NAME = "MEDIA LIBRARY"
-
 PICTURES = {
     "strip-left": (STRIP_LEFT, STRIP_H, strip_left),
     "strip-mid": (TILE, STRIP_H, strip_mid),
@@ -127,5 +123,4 @@ PICTURES = {
     "bottom-left": (BOTTOM_LEFT, BOTTOM, bottom_left),
     "bottom-mid": (TILE, BOTTOM, bottom_mid),
     "bottom-right": (BOTTOM_RIGHT, BOTTOM, bottom_right),
-    "name": name_picture(NAME),
 }

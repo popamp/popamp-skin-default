@@ -21,6 +21,7 @@ import art_pl  # noqa: E402
 import art_plugin  # noqa: E402
 import art_title  # noqa: E402
 import windows  # noqa: E402
+import windows_std  # noqa: E402
 from kit import Picture, colour_sets  # noqa: E402
 
 # sheet: (width, height, drawing); text.svg and numbers.svg are the lettering, drawn by hand
@@ -66,7 +67,8 @@ def skin_toml():
     lines += ["", "[playlist]", *(f'{k} = "{c}"' for k, c in PLAYLIST.items())]
     lines += ["", "[vis]", "colors = ["]
     lines += ["    " + ", ".join(f'"{c}"' for c in VIS[i : i + 8]) + "," for i in range(0, 24, 8)]
-    lines += ["]", *windows.title_letters(), *windows.title_bars(), *windows.bar_window(), *windows.library_window(), *windows.plugin_window()]
+    lines += ["]", *windows.title_letters(), *windows.title_bars(), *windows_std.shade_bars(), *windows.bar_window(), *windows_std.windows()]
+    lines += [*windows.library_window(), *windows.plugin_window()]
     return "\n".join(lines) + "\n"
 
 

@@ -10,7 +10,8 @@ from parts import BOX, CELL_H, CELL_W, ROWS, TITLE_H, letters, strip_ground, tex
 
 CORNER_W, RIGHT_W, TILE = 9, 2, 8  # the left corner, the right one (the end's dark line and a margin), the tiles
 RULES_FROM = 6  # the rules from the bar's left end
-GAP = 4  # the metal left of a window's buttons, before the rules
+GAP = 4  # the metal left of a window's right buttons, before the rules
+MENU_GAP = 3  # the metal right of Main Menu, before the rules
 FOCUS = ((0, True), (TITLE_H + 1, False))
 FOCUS_H = 2 * TITLE_H + 1
 
@@ -30,6 +31,12 @@ def fill(p):
 def right(p):
     for y, focused in FOCUS:
         strip_ground(p, 0, y, RIGHT_W, focused, right=True)
+
+
+def plain_left(p):
+    """A shade bar's left end: the metal and the window's lit edge."""
+    for y, focused in FOCUS:
+        strip_ground(p, 0, y, RIGHT_W, focused, left=True)
 
 
 def plain(p):
@@ -73,6 +80,9 @@ def lettering(paint):
     return draw
 
 
+# The windows' names, title/name-<window>.svg
+NAMES = {"main": "POPAMP", "eq": "EQUALIZER", "playlist": "PLAYLIST", "library": "MEDIA LIBRARY"}
+
 LETTERS_W, LETTERS_H = 31 * CELL_W, len(ROWS) * CELL_H
 
 PICTURES = {
@@ -80,8 +90,14 @@ PICTURES = {
     "fill": (TILE, FOCUS_H, fill),
     "right": (RIGHT_W, FOCUS_H, right),
     "plain": (TILE, FOCUS_H, plain),
+    "plain-left": (RIGHT_W, FOCUS_H, plain_left),
     "close": (2 * BOX, BOX, button("close")),
     "max": (2 * BOX, BOX, button("max")),
+    "min": (2 * BOX, BOX, button("min")),
+    "shade": (2 * BOX, BOX, button("shade")),
+    "unshade": (2 * BOX, BOX, button("unshade")),
+    "menu": (2 * BOX, BOX, button("menu")),
     "letters": (LETTERS_W, LETTERS_H, lettering("ink")),
     "letters-dull": (LETTERS_W, LETTERS_H, lettering("dull-ink")),
 }
+PICTURES |= {f"name-{window}": name_picture(text) for window, text in NAMES.items()}

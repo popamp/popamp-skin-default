@@ -20,9 +20,11 @@ def toml(v):
 
 
 def element(kind, place, view="bar", **keys):
-    """One element as TOML; a place with a text in it is `edges`, else `rect`."""
+    """One element as TOML; a place with a text in it is `edges`, else `rect`. `view` is the window's view
+    it is in, or the whole table name for one elsewhere (a shade bar's)."""
     where = "edges" if any(isinstance(v, str) for v in place) else "rect"
-    return ["", f"[[window.{view}.element]]", f'type = "{kind}"', f"{where} = {toml(list(place))}",
+    table = view if "." in view else f"window.{view}.element"
+    return ["", f"[[{table}]]", f'type = "{kind}"', f"{where} = {toml(list(place))}",
             *(f"{k} = {toml(v)}" for k, v in keys.items())]  # fmt: skip
 
 
@@ -106,23 +108,21 @@ def library_window():
     """The media library in the playlist's frame, with its own name on the title, the display with the
     visualizer under the title and the transport under the list."""
     pl = lambda x, y, w, h: area("pledit", x, y, w, h)
-    name = lambda y: {"file": "ml/name.svg", "area": [0, y, text_width(ml.NAME), TITLE_H]}
     v = "normal"
     e = ["", "[[window]]", 'key = "library"', 'placement = "docked"', 'empty_press = "nothing"', "wheel_scrolls_list = true",
-         "", "[window.normal]", "size = [400, 232]", "resize_step = [25, 29]", 'cursor = "pnormal"', 'title_bar = "title"',
-         f"title_letters = {toml({'normal': name(0), 'inactive': name(TITLE_H + 1)})}"]  # fmt: skip
+         "", "[window.normal]", "size = [400, 232]", "resize_step = [25, 29]", 'cursor = "pnormal"', *title_letters_of("library")]  # fmt: skip
     e += three("strip", ml.STRIP_TOP, ml.LIST_TOP, ml.STRIP_LEFT, ml.STRIP_RIGHT, v)
     e += element("image", (0, ml.LIST_TOP, 12, "end-38"), v, normal=pl(0, 42, 12, 29), fill="tile")
     e += element("image", ("end-20", ml.LIST_TOP, "end", "end-38"), v, normal=pl(31, 42, 20, 29), fill="tile")
     e += three("bottom", "end-38", "end", ml.BOTTOM_LEFT, ml.BOTTOM_RIGHT, v)
     e += element("drag", (0, 0, "end-22", ml.STRIP_TOP + ml.DISPLAY_TOP), v, double="toggle-library-maximize", cursor="ptbar")
-    e += title_button("max", 1, v, click="toggle-library-maximize", tip="Maximize")
-    e += title_button("close", 0, v, click="toggle-library-window", cursor="pclose", tip="Close")
     e += display_controls(v)
     thumb = {"normal": pl(52, 53, 8, 18), "pressed": pl(61, 53, 8, 18)}
     e += element("library", (12, ml.LIST_TOP, "end-7", "end-38"), v, menu="library", thumb=thumb)
     e += bottom_controls(v)
     e += element("resize", ("end-20", "end-20", "end", "end"), v, cursor="psize")
+    e += bar_button("max", 11, gap=[tb.GAP, 0], click="toggle-library-maximize", tip="Maximize")
+    e += bar_button("close", 2, click="toggle-library-window", cursor="pclose", tip="Close")
     return e
 
 
@@ -215,15 +215,41 @@ def title_bars():
     plain = lambda w: focus("plain", w)
     pieces = {"left": focus("left", tb.CORNER_W), "left_fill": focus("fill", tb.TILE), "title_left": plain(3),
               "title_back": plain(tb.TILE), "title_right": plain(3), "right_fill": focus("fill", tb.TILE),
-              "right_buttons": plain(tb.TILE), "right": focus("right", tb.RIGHT_W)}  # fmt: skip
+              "left_buttons": plain(tb.TILE), "right_buttons": plain(tb.TILE), "right": focus("right", tb.RIGHT_W)}  # fmt: skip
     return ["", "[bars.title]", f"height = {TITLE_H}", *(f"{k} = {toml(v)}" for k, v in pieces.items())]
 
 
-def title_button(glyph, nth, v, **keys):
-    """The `nth` title button from the bar's right corner, with its room before the rules if it is the last."""
-    pic = lambda x: {"file": f"title/{glyph}.svg", "area": [x, 0, tb.BOX, tb.BOX]}
-    return element("button", (tb.RIGHT_W + nth * tb.BOX, 3, tb.BOX, tb.BOX), v, corner="right", gap=[tb.GAP, 0], normal=pic(0),
-                   pressed=pic(tb.BOX), **keys)  # fmt: skip
+def shade_bar_pieces(focus=None):
+    """A shade bar's ends and metal: plain, the window's edge at each end."""
+    pic = lambda name, w: {"normal": {"file": f"title/{name}.svg", "area": [0, 0, w, TITLE_H]},
+                           "inactive": {"file": f"title/{name}.svg", "area": [0, TITLE_H + 1, w, TITLE_H]}}  # fmt: skip
+    pieces = {"left": pic("plain-left", tb.RIGHT_W), "left_buttons": pic("plain", tb.TILE), "fill": pic("plain", tb.TILE),
+              "right_buttons": pic("plain", tb.TILE), "right": pic("right", tb.RIGHT_W)}  # fmt: skip
+    return [f"height = {TITLE_H}", *(f"{k} = {toml(v)}" for k, v in pieces.items())]
+
+
+def title_pic(glyph, pressed=False):
+    return {"file": f"title/{glyph}.svg", "area": [tb.BOX if pressed else 0, 0, tb.BOX, tb.BOX]}
+
+
+def bar_button(glyph, x, corner="right", gap=None, **keys):
+    """A button on the window's bars, `x` from the bar's `corner`, with `gap` beside it before the rules."""
+    room = {} if gap is None else {"gap": gap}
+    return element("button", (x, 3, tb.BOX, tb.BOX), "window.bar_button", corner=corner, **room, normal=title_pic(glyph),
+                   pressed=title_pic(glyph, True), **keys)  # fmt: skip
+
+
+def shade_button(x, command, **keys):
+    """Shade on the window's bars: Unshade while the window is shaded."""
+    return element("toggle", (x, 3, tb.BOX, tb.BOX), "window.bar_button", corner="right", gap=[tb.GAP, 0], flag="shaded",
+                   normal=title_pic("shade"), pressed=title_pic("shade", True), on=title_pic("unshade"),
+                   on_pressed=title_pic("unshade", True), click=command, **keys)  # fmt: skip
+
+
+def title_letters_of(window):
+    """The window's name on the shared bar, by focus."""
+    name = lambda y: {"file": f"title/name-{window}.svg", "area": [0, y, text_width(tb.NAMES[window]), TITLE_H]}
+    return ['title_bar = "title"', f"title_letters = {toml({'normal': name(0), 'inactive': name(TITLE_H + 1)})}"]
 
 
 def plugin_window():
@@ -241,9 +267,9 @@ def plugin_window():
     e += element("image", (side, f"end-{bottom}", f"end-{end_w}", "end"), v, normal="plugin/bottom-mid.svg", fill="tile")
     e += element("image", (f"end-{end_w}", f"end-{bottom}", "end", "end"), v, normal="plugin/bottom-right.svg")
     e += element("drag", (0, 0, "end-13", TITLE_H), v, cursor="ptbar")
-    e += title_button("close", 0, v, click="close-window", cursor="pclose", tip="Close")
     e += element("content", (side, top, f"end-{side}", f"end-{bottom}"), v)
     e += element("resize", ("end-10", "end-10", "end", "end"), v, cursor="psize")
+    e += bar_button("close", 2, gap=[tb.GAP, 0], click="close-window", cursor="pclose", tip="Close")
     return e
 
 
