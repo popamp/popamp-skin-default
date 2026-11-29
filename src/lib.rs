@@ -35,7 +35,18 @@ pub const FILES: &[(&str, &[u8])] = files!(
     "ml/bottom-left.svg",
     "ml/bottom-mid.svg",
     "ml/bottom-right.svg",
-    "ml/title-right.svg"
+    "ml/title-right.svg",
+    "plugin/top-left.svg",
+    "plugin/top-mid.svg",
+    "plugin/top-right.svg",
+    "plugin/plate.svg",
+    "plugin/left.svg",
+    "plugin/right.svg",
+    "plugin/bottom-left.svg",
+    "plugin/bottom-mid.svg",
+    "plugin/bottom-right.svg",
+    "plugin/letters.svg",
+    "plugin/letters-dull.svg"
 );
 
 #[cfg(test)]
@@ -47,7 +58,7 @@ mod tests {
     #[test]
     fn every_picture_in_the_folder_is_listed() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        let mut on_disk: Vec<String> = ["", "bar", "ml"]
+        let mut on_disk: Vec<String> = ["", "bar", "ml", "plugin"]
             .iter()
             .flat_map(|dir| std::fs::read_dir(root.join(dir)).unwrap().map(move |e| (dir, e.unwrap().file_name())))
             .map(|(dir, name)| std::path::Path::new(dir).join(name).to_string_lossy().into_owned())

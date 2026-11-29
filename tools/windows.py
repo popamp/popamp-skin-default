@@ -1,9 +1,12 @@
-"""The windows skin.toml lays out itself: the main window's bar view and the media library."""
+"""The windows skin.toml lays out itself: the main window's bar view, the media library and the frame of
+plug-in windows."""
 from art_bar import (BAR_H, BAR_LEFT, BAR_MIN, BAR_RIGHT, BOX, CLOCK, DISPLAY_X, REPEAT, SHUFFLE, THUMB_TOP, TOGGLE_H, VOLUME_H,
                      VOLUME_THUMB, VOLUME_TOP, VOLUME_W)
 from art_main import STATES
 from art_pl import PLATE_W
 import art_ml as ml
+import art_plugin as pg
+from parts import TITLE_H
 
 
 def toml(v):
@@ -210,3 +213,34 @@ def volume(at, view="bar"):
     thumb = {k: v | {"offset": [0, (VOLUME_H - th) // 2]} for k, v in thumb.items()}
     return element("slider", (x, y, right, bottom), view, value="volume", track=track, thumb=thumb, thumb_len=tw, reset=200,
                    wheel_step=8, cursor="volbal", tip="Volume")  # fmt: skip
+
+
+def plugin_window():
+    """The frame of plug-in windows: the title strip with the plug-in's name and Close, the thin panel round
+    the plug-in's well, and the grip."""
+    v, end_w, side, top, bottom = "normal", pg.END_W, pg.SIDE, pg.TOP_H, pg.BOTTOM
+    pic = lambda name, x, y, w, h: {"file": f"plugin/{name}.svg", "area": [x, y, w, h]}
+    focus = lambda name, w, h: {"normal": pic(name, 0, 0, w, h), "inactive": pic(name, 0, top + 1, w, h)}
+    e = ["", "[[window]]", 'key = "plugin"', 'placement = "docked"', 'empty_press = "nothing"',
+         "", "[window.normal]", "size = [100, 50]", "resize_step = [1, 1]", 'cursor = "pnormal"']  # fmt: skip
+    e += element("image", (0, 0, end_w, top), v, **focus("top-left", end_w, top))
+    e += element("image", (end_w, 0, f"end-{end_w}", top), v, **focus("top-mid", pg.TILE, top), fill="tile")
+    e += element("image", (f"end-{end_w}", 0, "end", top), v, **focus("top-right", end_w, top))
+    plate = lambda y: pic("plate", 0, y, pg.TITLE_W, TITLE_H)
+    e += element("title", (end_w, 0, f"end-{end_w}", TITLE_H), v, normal=plate(0), inactive=plate(TITLE_H + 1))
+    e += element("image", (0, top, side, f"end-{bottom}"), v, normal="plugin/left.svg", fill="tile")
+    e += element("image", (f"end-{side}", top, "end", f"end-{bottom}"), v, normal="plugin/right.svg", fill="tile")
+    e += element("image", (0, f"end-{bottom}", side, "end"), v, normal="plugin/bottom-left.svg")
+    e += element("image", (side, f"end-{bottom}", f"end-{end_w}", "end"), v, normal="plugin/bottom-mid.svg", fill="tile")
+    e += element("image", (f"end-{end_w}", f"end-{bottom}", "end", "end"), v, normal="plugin/bottom-right.svg")
+    e += element("drag", (0, 0, "end-13", TITLE_H), v, cursor="ptbar")
+    e += element("button", ("end-11", 3, "end-2", 12), v, pressed=pic("top-right", 0, pg.PRESSED_ROW, 9, 9), click="close-window",
+                 cursor="pclose", tip="Close")  # fmt: skip
+    e += element("content", (side, top, f"end-{side}", f"end-{bottom}"), v)
+    e += element("resize", ("end-10", "end-10", "end", "end"), v, cursor="psize")
+    return e
+
+
+def title_letters():
+    """The letters the player writes window names with, by focus."""
+    return ["", "[title]", 'letters = "plugin/letters.svg"', 'inactive_letters = "plugin/letters-dull.svg"']

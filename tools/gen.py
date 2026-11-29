@@ -18,6 +18,7 @@ import art_eq  # noqa: E402
 import art_main  # noqa: E402
 import art_ml  # noqa: E402
 import art_pl  # noqa: E402
+import art_plugin  # noqa: E402
 import windows  # noqa: E402
 from kit import Picture, colour_sets  # noqa: E402
 
@@ -45,7 +46,7 @@ META = """\
 name = "Popamp Default"
 author = "Popamp"
 format_version = 1
-min_popamp = "1.0.0"
+min_popamp = "1.3.0"
 """
 
 PLAYLIST = {"normal": "green", "current": "ink", "normal_bg": "lcd", "selected_bg": "select"}
@@ -64,7 +65,7 @@ def skin_toml():
     lines += ["", "[playlist]", *(f'{k} = "{c}"' for k, c in PLAYLIST.items())]
     lines += ["", "[vis]", "colors = ["]
     lines += ["    " + ", ".join(f'"{c}"' for c in VIS[i : i + 8]) + "," for i in range(0, 24, 8)]
-    lines += ["]", *windows.bar_window(), *windows.library_window()]
+    lines += ["]", *windows.title_letters(), *windows.bar_window(), *windows.library_window(), *windows.plugin_window()]
     return "\n".join(lines) + "\n"
 
 
@@ -82,6 +83,8 @@ def build(out):
     draw(os.path.join(out, "ml", "title.svg"), art_pl.PLATE_W, 41, art_pl.ml_title)
     for name, (w, h, art) in art_ml.PICTURES.items():
         draw(os.path.join(out, "ml", f"{name}.svg"), w, h, art)
+    for name, (w, h, art) in art_plugin.PICTURES.items():
+        draw(os.path.join(out, "plugin", f"{name}.svg"), w, h, art)
     with open(os.path.join(out, "skin.toml"), "w", encoding="utf-8") as f:
         f.write(skin_toml())
 
