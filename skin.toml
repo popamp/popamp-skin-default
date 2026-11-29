@@ -578,6 +578,16 @@ colors = [
 letters = "plugin/letters.svg"
 inactive_letters = "plugin/letters-dull.svg"
 
+[bars.title]
+height = 14
+left = { normal = { file = "plugin/bar-left.svg", area = [0, 0, 9, 14] }, inactive = { file = "plugin/bar-left.svg", area = [0, 15, 9, 14] } }
+left_fill = { normal = { file = "plugin/bar-fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "plugin/bar-fill.svg", area = [0, 15, 8, 14] } }
+title_left = { normal = { file = "plugin/title-edge.svg", area = [0, 0, 3, 14] }, inactive = { file = "plugin/title-edge.svg", area = [0, 15, 3, 14] } }
+title_back = { normal = { file = "plugin/title-back.svg", area = [0, 0, 9, 14] }, inactive = { file = "plugin/title-back.svg", area = [0, 15, 9, 14] } }
+title_right = { normal = { file = "plugin/title-edge.svg", area = [0, 0, 3, 14] }, inactive = { file = "plugin/title-edge.svg", area = [0, 15, 3, 14] } }
+right_fill = { normal = { file = "plugin/bar-fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "plugin/bar-fill.svg", area = [0, 15, 8, 14] } }
+right = { normal = { file = "plugin/bar-right.svg", area = [0, 0, 25, 14] }, inactive = { file = "plugin/bar-right.svg", area = [0, 15, 25, 14] } }
+
 [[window]]
 key = "main"
 
@@ -1070,17 +1080,7 @@ empty_press = "nothing"
 size = [100, 50]
 resize_step = [1, 1]
 cursor = "pnormal"
-
-[[window.normal.element]]
-type = "title"
-edges = [0, 0, "end", 14]
-left = { normal = { file = "plugin/bar-left.svg", area = [0, 0, 9, 14] }, inactive = { file = "plugin/bar-left.svg", area = [0, 15, 9, 14] } }
-left_fill = { normal = { file = "plugin/bar-fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "plugin/bar-fill.svg", area = [0, 15, 8, 14] } }
-title_left = { normal = { file = "plugin/title-edge.svg", area = [0, 0, 3, 14] }, inactive = { file = "plugin/title-edge.svg", area = [0, 15, 3, 14] } }
-title_back = { normal = { file = "plugin/title-back.svg", area = [0, 0, 9, 14] }, inactive = { file = "plugin/title-back.svg", area = [0, 15, 9, 14] } }
-title_right = { normal = { file = "plugin/title-edge.svg", area = [0, 0, 3, 14] }, inactive = { file = "plugin/title-edge.svg", area = [0, 15, 3, 14] } }
-right_fill = { normal = { file = "plugin/bar-fill.svg", area = [0, 0, 8, 14] }, inactive = { file = "plugin/bar-fill.svg", area = [0, 15, 8, 14] } }
-right = { normal = { file = "plugin/bar-right.svg", area = [0, 0, 25, 14] }, inactive = { file = "plugin/bar-right.svg", area = [0, 15, 25, 14] } }
+title_bar = "title"
 
 [[window.normal.element]]
 type = "image"
@@ -1133,7 +1133,8 @@ cursor = "ptbar"
 
 [[window.normal.element]]
 type = "button"
-edges = ["end-11", 3, "end-2", 12]
+rect = [2, 3, 9, 9]
+corner = "right"
 pressed = { file = "plugin/bar-right.svg", area = [0, 30, 9, 9] }
 click = "close-window"
 cursor = "pclose"

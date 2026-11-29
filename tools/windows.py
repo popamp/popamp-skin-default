@@ -215,18 +215,26 @@ def volume(at, view="bar"):
                    wheel_step=8, cursor="volbal", tip="Volume")  # fmt: skip
 
 
+def plugin_pic(name, x, y, w, h):
+    return {"file": f"plugin/{name}.svg", "area": [x, y, w, h]}
+
+
+def title_bars():
+    """The title bar windows share: the corners, the fills and the title's edges and back, by focus."""
+    focus = lambda name, w: {"normal": plugin_pic(name, 0, 0, w, TITLE_H), "inactive": plugin_pic(name, 0, TITLE_H + 1, w, TITLE_H)}
+    pieces = {"left": focus("bar-left", pg.CORNER_W), "left_fill": focus("bar-fill", pg.TILE),
+              "title_left": focus("title-edge", pg.EDGE_W), "title_back": focus("title-back", pg.BACK_W),
+              "title_right": focus("title-edge", pg.EDGE_W), "right_fill": focus("bar-fill", pg.TILE),
+              "right": focus("bar-right", pg.END_W)}  # fmt: skip
+    return ["", "[bars.title]", f"height = {TITLE_H}", *(f"{k} = {toml(v)}" for k, v in pieces.items())]
+
+
 def plugin_window():
-    """The frame of plug-in windows: the title bar with the plug-in's name and Close, the thin panel round
-    the plug-in's well, and the grip."""
+    """The frame of plug-in windows: the shared title bar with the plug-in's name and Close, the thin panel
+    round the plug-in's well, and the grip."""
     v, end_w, side, top, bottom = "normal", pg.END_W, pg.SIDE, pg.TOP_H, pg.BOTTOM
-    pic = lambda name, x, y, w, h: {"file": f"plugin/{name}.svg", "area": [x, y, w, h]}
-    focus = lambda name, w: {"normal": pic(name, 0, 0, w, TITLE_H), "inactive": pic(name, 0, TITLE_H + 1, w, TITLE_H)}
     e = ["", "[[window]]", 'key = "plugin"', 'placement = "docked"', 'empty_press = "nothing"',
-         "", "[window.normal]", "size = [100, 50]", "resize_step = [1, 1]", 'cursor = "pnormal"']  # fmt: skip
-    e += element("title", (0, 0, "end", TITLE_H), v, left=focus("bar-left", pg.CORNER_W), left_fill=focus("bar-fill", pg.TILE),
-                 title_left=focus("title-edge", pg.EDGE_W), title_back=focus("title-back", pg.BACK_W),
-                 title_right=focus("title-edge", pg.EDGE_W), right_fill=focus("bar-fill", pg.TILE),
-                 right=focus("bar-right", end_w))  # fmt: skip
+         "", "[window.normal]", "size = [100, 50]", "resize_step = [1, 1]", 'cursor = "pnormal"', 'title_bar = "title"']  # fmt: skip
     e += element("image", (0, TITLE_H, side, top), v, normal="plugin/under-left.svg")
     e += element("image", (side, TITLE_H, f"end-{side}", top), v, normal="plugin/under-mid.svg", fill="tile")
     e += element("image", (f"end-{side}", TITLE_H, "end", top), v, normal="plugin/under-right.svg")
@@ -236,8 +244,8 @@ def plugin_window():
     e += element("image", (side, f"end-{bottom}", f"end-{end_w}", "end"), v, normal="plugin/bottom-mid.svg", fill="tile")
     e += element("image", (f"end-{end_w}", f"end-{bottom}", "end", "end"), v, normal="plugin/bottom-right.svg")
     e += element("drag", (0, 0, "end-13", TITLE_H), v, cursor="ptbar")
-    e += element("button", ("end-11", 3, "end-2", 12), v, pressed=pic("bar-right", 0, pg.PRESSED_ROW, 9, 9), click="close-window",
-                 cursor="pclose", tip="Close")  # fmt: skip
+    e += element("button", (2, 3, 9, 9), v, corner="right", pressed=plugin_pic("bar-right", 0, pg.PRESSED_ROW, 9, 9),
+                 click="close-window", cursor="pclose", tip="Close")  # fmt: skip
     e += element("content", (side, top, f"end-{side}", f"end-{bottom}"), v)
     e += element("resize", ("end-10", "end-10", "end", "end"), v, cursor="psize")
     return e

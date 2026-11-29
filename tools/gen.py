@@ -65,7 +65,7 @@ def skin_toml():
     lines += ["", "[playlist]", *(f'{k} = "{c}"' for k, c in PLAYLIST.items())]
     lines += ["", "[vis]", "colors = ["]
     lines += ["    " + ", ".join(f'"{c}"' for c in VIS[i : i + 8]) + "," for i in range(0, 24, 8)]
-    lines += ["]", *windows.title_letters(), *windows.bar_window(), *windows.library_window(), *windows.plugin_window()]
+    lines += ["]", *windows.title_letters(), *windows.title_bars(), *windows.bar_window(), *windows.library_window(), *windows.plugin_window()]
     return "\n".join(lines) + "\n"
 
 
