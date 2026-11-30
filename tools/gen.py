@@ -48,7 +48,7 @@ META = """\
 name = "Popamp Default"
 author = "Popamp"
 format_version = 1
-min_popamp = "1.3.0"
+min_popamp = "1.4.0"
 """
 
 PLAYLIST = {"normal": "green", "current": "ink", "normal_bg": "lcd", "selected_bg": "select"}
@@ -67,7 +67,7 @@ def skin_toml():
     lines += ["", "[playlist]", *(f'{k} = "{c}"' for k, c in PLAYLIST.items())]
     lines += ["", "[vis]", "colors = ["]
     lines += ["    " + ", ".join(f'"{c}"' for c in VIS[i : i + 8]) + "," for i in range(0, 24, 8)]
-    lines += ["]", *windows.title_letters(), *windows.title_bars(), *windows_std.shade_bars(), *windows.bar_window(), *windows_std.windows()]
+    lines += ["]", *windows.title_letters(), *windows.title_bars(), *windows_std.shade_bars(), *windows_std.windows()]
     lines += [*windows.library_window(), *windows.plugin_window()]
     return "\n".join(lines) + "\n"
 

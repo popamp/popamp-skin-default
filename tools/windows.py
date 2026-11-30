@@ -58,9 +58,10 @@ def middle(h):
     return (BAR_H - h) // 2
 
 
-def bar_window():
+def bar_view():
+    """The main window as a bar along the screen's edge: tables of the main window, after its own."""
     b, mid = BOX, middle(BOX)
-    e = ["", "[[window]]", 'key = "main"', "", "[window.bar]", 'edge = "bottom"', f"size = [{BAR_MIN}, {BAR_H}]"]
+    e = ["", "[window.bar]", 'edge = "bottom"', f"size = [{BAR_MIN}, {BAR_H}]"]
     e += element("image", (0, 0, BAR_LEFT, BAR_H), normal="bar/left.svg")
     e += element("image", (BAR_LEFT, 0, end(0), BAR_H), normal="bar/mid.svg", fill="tile")
     e += element("image", (end(0), 0, "end", BAR_H), normal="bar/right.svg")

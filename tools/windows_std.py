@@ -7,7 +7,7 @@ places; Shade turns into Unshade while the window is shaded.
 """
 import art_title as tb
 from parts import TITLE_H, text_width
-from windows import area, bar_button, element, shade_bar_pieces, shade_button, title_letters_of, toml
+from windows import area, bar_button, bar_view, element, shade_bar_pieces, shade_button, title_letters_of, toml
 
 TRANSPORT = (
     ("previous", "back5s", "start-of-list"),
@@ -276,7 +276,7 @@ def shade_bars():
 
 
 def windows():
-    return [*main_window(), *eq_window(), *playlist_window()]
+    return [*main_window(), *bar_view(), *eq_window(), *playlist_window()]
 
 
 __all__ = ["shade_bars", "windows", "toml"]
