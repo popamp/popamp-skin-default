@@ -110,7 +110,7 @@ def library_window():
     visualizer under the title and the transport under the list."""
     pl = lambda x, y, w, h: area("pledit", x, y, w, h)
     v = "normal"
-    e = ["", "[[window]]", 'key = "library"', 'placement = "docked"', 'empty_press = "nothing"', "wheel_scrolls_list = true",
+    e = ["", "[[window]]", 'id = "library"', 'placement = "docked"', 'empty_press = "nothing"', "wheel_scrolls_list = true",
          "", "[window.normal]", "size = [400, 232]", "resize_step = [25, 29]", 'cursor = "pnormal"', *title_letters_of("library")]  # fmt: skip
     e += three("strip", ml.STRIP_TOP, ml.LIST_TOP, ml.STRIP_LEFT, ml.STRIP_RIGHT, v)
     e += element("image", (0, ml.LIST_TOP, 12, "end-38"), v, normal=pl(0, 42, 12, 29), fill="tile")
@@ -257,7 +257,7 @@ def plugin_window():
     """The frame of plug-in windows: the shared title bar with the plug-in's name and Close, the thin panel
     round the plug-in's well, and the grip."""
     v, end_w, side, top, bottom = "normal", pg.END_W, pg.SIDE, pg.TOP_H, pg.BOTTOM
-    e = ["", "[[window]]", 'key = "plugin"', 'placement = "docked"', 'empty_press = "nothing"',
+    e = ["", "[[window]]", 'id = "plugin"', 'placement = "docked"', 'empty_press = "nothing"',
          "", "[window.normal]", "size = [100, 50]", "resize_step = [1, 1]", 'cursor = "pnormal"', 'title_bar = "title"']  # fmt: skip
     e += element("image", (0, TITLE_H, side, top), v, normal="plugin/under-left.svg")
     e += element("image", (side, TITLE_H, f"end-{side}", top), v, normal="plugin/under-mid.svg", fill="tile")

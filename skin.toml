@@ -752,7 +752,7 @@ edges = [5, 4, "end-55", 10]
 text = "title"
 
 [[window]]
-key = "main"
+id = "main"
 placement = "free"
 empty_press = "move-if-easy"
 wheel_volume = 8
@@ -1291,7 +1291,7 @@ click = "exit"
 tip = "Close"
 
 [[window]]
-key = "eq"
+id = "equalizer"
 placement = "docked"
 empty_press = "move"
 wheel_volume = 8
@@ -1504,7 +1504,7 @@ click = "toggle-eq-window"
 cursor = "eqclose"
 
 [[window]]
-key = "playlist"
+id = "playlist"
 placement = "docked"
 empty_press = "nothing"
 wheel_scrolls_list = true
@@ -1696,7 +1696,7 @@ click = "toggle-playlist-window"
 cursor = "pclose"
 
 [[window]]
-key = "library"
+id = "library"
 placement = "docked"
 empty_press = "nothing"
 wheel_scrolls_list = true
@@ -1945,7 +1945,7 @@ cursor = "pclose"
 tip = "Close"
 
 [[window]]
-key = "plugin"
+id = "plugin"
 placement = "docked"
 empty_press = "nothing"
 

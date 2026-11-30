@@ -43,8 +43,8 @@ def name_image(window, x, table):
     return element("image", (x, 0, w, TITLE_H), table, normal=name(0), inactive=name(TITLE_H + 1))
 
 
-def window_head(key, placement, empty_press, wheel):
-    return ["", "[[window]]", f'key = "{key}"', f'placement = "{placement}"', f'empty_press = "{empty_press}"', *wheel]
+def window_head(id, placement, empty_press, wheel):
+    return ["", "[[window]]", f'id = "{id}"', f'placement = "{placement}"', f'empty_press = "{empty_press}"', *wheel]
 
 
 # --- the main window -------------------------------------------------------------------------------------
@@ -158,7 +158,7 @@ def main_shade_bar():
 
 def eq_window():
     v = "normal"
-    e = window_head("eq", "docked", "move", ["wheel_volume = 8"])
+    e = window_head("equalizer", "docked", "move", ["wheel_volume = 8"])
     e += ["", "[window.normal]", "size = [275, 116]", 'cursor = "eqnormal"', *title_letters_of("eq")]
     e += element("image", (0, TITLE_H, 275, 116 - TITLE_H), v, normal=area("eqmain", 0, TITLE_H, 275, 116 - TITLE_H))
     e += element("drag", (0, 0, 275, TITLE_H), v, double="toggle-eq-shade", cursor="eqtitle")
