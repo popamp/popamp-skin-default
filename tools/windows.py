@@ -1,9 +1,12 @@
-"""The windows skin.toml lays out itself: the main window's bar view and the media library."""
+"""The windows skin.toml lays out itself: the shared title bar, the main window's bar view, the media library
+and the frame of plug-in windows."""
 from art_bar import (BAR_H, BAR_LEFT, BAR_MIN, BAR_RIGHT, BOX, CLOCK, DISPLAY_X, REPEAT, SHUFFLE, THUMB_TOP, TOGGLE_H, VOLUME_H,
                      VOLUME_THUMB, VOLUME_TOP, VOLUME_W)
 from art_main import STATES
-from art_pl import PLATE_W
 import art_ml as ml
+import art_plugin as pg
+import art_title as tb
+from parts import TITLE_H, text_width
 
 
 def toml(v):
@@ -17,9 +20,11 @@ def toml(v):
 
 
 def element(kind, place, view="bar", **keys):
-    """One element as TOML; a place with a text in it is `edges`, else `rect`."""
+    """One element as TOML; a place with a text in it is `edges`, else `rect`. `view` is the window's view
+    it is in, or the whole table name for one elsewhere (a shade bar's)."""
     where = "edges" if any(isinstance(v, str) for v in place) else "rect"
-    return ["", f"[[window.{view}.element]]", f'type = "{kind}"', f"{where} = {toml(list(place))}",
+    table = view if "." in view else f"window.{view}.element"
+    return ["", f"[[{table}]]", f'type = "{kind}"', f"{where} = {toml(list(place))}",
             *(f"{k} = {toml(v)}" for k, v in keys.items())]  # fmt: skip
 
 
@@ -53,9 +58,10 @@ def middle(h):
     return (BAR_H - h) // 2
 
 
-def bar_window():
+def bar_view():
+    """The main window as a bar along the screen's edge: tables of the main window, after its own."""
     b, mid = BOX, middle(BOX)
-    e = ["", "[[window]]", 'key = "main"', "", "[window.bar]", 'edge = "bottom"', f"size = [{BAR_MIN}, {BAR_H}]"]
+    e = ["", "[window.bar]", 'edge = "bottom"', f"size = [{BAR_MIN}, {BAR_H}]"]
     e += element("image", (0, 0, BAR_LEFT, BAR_H), normal="bar/left.svg")
     e += element("image", (BAR_LEFT, 0, end(0), BAR_H), normal="bar/mid.svg", fill="tile")
     e += element("image", (end(0), 0, "end", BAR_H), normal="bar/right.svg")
@@ -103,31 +109,21 @@ def library_window():
     """The media library in the playlist's frame, with its own name on the title, the display with the
     visualizer under the title and the transport under the list."""
     pl = lambda x, y, w, h: area("pledit", x, y, w, h)
-    focus = lambda x: {"normal": pl(x, 0, 25, 20), "inactive": pl(x, 21, 25, 20)}
-    v, w = "normal", PLATE_W
-    e = ["", "[[window]]", 'key = "library"', 'placement = "docked"', 'empty_press = "nothing"', "wheel_scrolls_list = true",
-         "", "[window.normal]", "size = [400, 232]", "resize_step = [25, 29]", 'cursor = "pnormal"']  # fmt: skip
-    e += element("image", (0, 0, 25, 20), v, **focus(0))
-    e += element("image", (25, 0, "end-25", 20), v, **focus(127), fill="tile")
-    right = lambda y: {"file": "ml/title-right.svg", "area": [0, y, 25, 20]}
-    e += element("image", ("end-25", 0, "end", 20), v, normal=right(0), inactive=right(21))
-    title = {"file": "ml/title.svg"}
-    e += element("image", (f"center-{w // 2}", 0, f"center+{w - w // 2}", 20), v,
-                 normal=title | {"area": [0, 0, w, 20]}, inactive=title | {"area": [0, 21, w, 20]})  # fmt: skip
+    v = "normal"
+    e = ["", "[[window]]", 'id = "library"', 'placement = "docked"', 'empty_press = "nothing"', "wheel_scrolls_list = true",
+         "", "[window.normal]", "size = [400, 232]", "resize_step = [25, 29]", 'cursor = "pnormal"', *title_letters_of("library")]  # fmt: skip
     e += three("strip", ml.STRIP_TOP, ml.LIST_TOP, ml.STRIP_LEFT, ml.STRIP_RIGHT, v)
     e += element("image", (0, ml.LIST_TOP, 12, "end-38"), v, normal=pl(0, 42, 12, 29), fill="tile")
     e += element("image", ("end-20", ml.LIST_TOP, "end", "end-38"), v, normal=pl(31, 42, 20, 29), fill="tile")
     e += three("bottom", "end-38", "end", ml.BOTTOM_LEFT, ml.BOTTOM_RIGHT, v)
     e += element("drag", (0, 0, "end-22", ml.STRIP_TOP + ml.DISPLAY_TOP), v, double="toggle-library-maximize", cursor="ptbar")
-    e += element("button", ("end-20", 3, "end-11", 12), v, pressed={"file": "ml/title-right.svg", "area": [0, 42, 9, 9]},
-                 click="toggle-library-maximize", tip="Maximize")  # fmt: skip
-    e += element("button", ("end-11", 3, "end-2", 12), v, pressed=pl(52, 42, 9, 9), click="toggle-library-window",
-                 cursor="pclose", tip="Close")  # fmt: skip
     e += display_controls(v)
     thumb = {"normal": pl(52, 53, 8, 18), "pressed": pl(61, 53, 8, 18)}
     e += element("library", (12, ml.LIST_TOP, "end-7", "end-38"), v, menu="library", thumb=thumb)
     e += bottom_controls(v)
     e += element("resize", ("end-20", "end-20", "end", "end"), v, cursor="psize")
+    e += bar_button("max", 11, gap=[tb.GAP, 0], click="toggle-library-maximize", tip="Maximize")
+    e += bar_button("close", 2, click="toggle-library-window", cursor="pclose", tip="Close")
     return e
 
 
@@ -210,3 +206,74 @@ def volume(at, view="bar"):
     thumb = {k: v | {"offset": [0, (VOLUME_H - th) // 2]} for k, v in thumb.items()}
     return element("slider", (x, y, right, bottom), view, value="volume", track=track, thumb=thumb, thumb_len=tw, reset=200,
                    wheel_step=8, cursor="volbal", tip="Volume")  # fmt: skip
+
+
+def title_bars():
+    """The title bar windows share: the corners, the fills, the title's edges and back and the button field,
+    by focus."""
+    focus = lambda name, w: {"normal": {"file": f"title/{name}.svg", "area": [0, 0, w, TITLE_H]},
+                             "inactive": {"file": f"title/{name}.svg", "area": [0, TITLE_H + 1, w, TITLE_H]}}  # fmt: skip
+    plain = lambda w: focus("plain", w)
+    pieces = {"left": focus("left", tb.CORNER_W), "left_fill": focus("fill", tb.TILE), "title_left": plain(3),
+              "title_back": plain(tb.TILE), "title_right": plain(3), "right_fill": focus("fill", tb.TILE),
+              "left_buttons": plain(tb.TILE), "right_buttons": plain(tb.TILE), "right": focus("right", tb.RIGHT_W)}  # fmt: skip
+    return ["", "[bars.title]", f"height = {TITLE_H}", *(f"{k} = {toml(v)}" for k, v in pieces.items())]
+
+
+def shade_bar_pieces(focus=None):
+    """A shade bar's ends and metal: plain, the window's edge at each end."""
+    pic = lambda name, w: {"normal": {"file": f"title/{name}.svg", "area": [0, 0, w, TITLE_H]},
+                           "inactive": {"file": f"title/{name}.svg", "area": [0, TITLE_H + 1, w, TITLE_H]}}  # fmt: skip
+    pieces = {"left": pic("plain-left", tb.RIGHT_W), "left_buttons": pic("plain", tb.TILE), "fill": pic("plain", tb.TILE),
+              "right_buttons": pic("plain", tb.TILE), "right": pic("right", tb.RIGHT_W)}  # fmt: skip
+    return [f"height = {TITLE_H}", *(f"{k} = {toml(v)}" for k, v in pieces.items())]
+
+
+def title_pic(glyph, pressed=False):
+    return {"file": f"title/{glyph}.svg", "area": [tb.BOX if pressed else 0, 0, tb.BOX, tb.BOX]}
+
+
+def bar_button(glyph, x, corner="right", gap=None, **keys):
+    """A button on the window's bars, `x` from the bar's `corner`, with `gap` beside it before the rules."""
+    room = {} if gap is None else {"gap": gap}
+    return element("button", (x, 3, tb.BOX, tb.BOX), "window.bar_button", corner=corner, **room, normal=title_pic(glyph),
+                   pressed=title_pic(glyph, True), **keys)  # fmt: skip
+
+
+def shade_button(x, command, **keys):
+    """Shade on the window's bars: Unshade while the window is shaded."""
+    return element("toggle", (x, 3, tb.BOX, tb.BOX), "window.bar_button", corner="right", gap=[tb.GAP, 0], flag="shaded",
+                   normal=title_pic("shade"), pressed=title_pic("shade", True), on=title_pic("unshade"),
+                   on_pressed=title_pic("unshade", True), click=command, **keys)  # fmt: skip
+
+
+def title_letters_of(window):
+    """The window's name on the shared bar, by focus."""
+    name = lambda y: {"file": f"title/name-{window}.svg", "area": [0, y, text_width(tb.NAMES[window]), TITLE_H]}
+    return ['title_bar = "title"', f"title_letters = {toml({'normal': name(0), 'inactive': name(TITLE_H + 1)})}"]
+
+
+def plugin_window():
+    """The frame of plug-in windows: the shared title bar with the plug-in's name and Close, the thin panel
+    round the plug-in's well, and the grip."""
+    v, end_w, side, top, bottom = "normal", pg.END_W, pg.SIDE, pg.TOP_H, pg.BOTTOM
+    e = ["", "[[window]]", 'id = "plugin"', 'placement = "docked"', 'empty_press = "nothing"',
+         "", "[window.normal]", "size = [100, 50]", "resize_step = [1, 1]", 'cursor = "pnormal"', 'title_bar = "title"']  # fmt: skip
+    e += element("image", (0, TITLE_H, side, top), v, normal="plugin/under-left.svg")
+    e += element("image", (side, TITLE_H, f"end-{side}", top), v, normal="plugin/under-mid.svg", fill="tile")
+    e += element("image", (f"end-{side}", TITLE_H, "end", top), v, normal="plugin/under-right.svg")
+    e += element("image", (0, top, side, f"end-{bottom}"), v, normal="plugin/left.svg", fill="tile")
+    e += element("image", (f"end-{side}", top, "end", f"end-{bottom}"), v, normal="plugin/right.svg", fill="tile")
+    e += element("image", (0, f"end-{bottom}", side, "end"), v, normal="plugin/bottom-left.svg")
+    e += element("image", (side, f"end-{bottom}", f"end-{end_w}", "end"), v, normal="plugin/bottom-mid.svg", fill="tile")
+    e += element("image", (f"end-{end_w}", f"end-{bottom}", "end", "end"), v, normal="plugin/bottom-right.svg")
+    e += element("drag", (0, 0, "end-13", TITLE_H), v, cursor="ptbar")
+    e += element("content", (side, top, f"end-{side}", f"end-{bottom}"), v)
+    e += element("resize", ("end-10", "end-10", "end", "end"), v, cursor="psize")
+    e += bar_button("close", 2, gap=[tb.GAP, 0], click="close-window", cursor="pclose", tip="Close")
+    return e
+
+
+def title_letters():
+    """The letters the player writes window names with, by focus."""
+    return ["", "[title]", 'letters = "title/letters.svg"', 'inactive_letters = "title/letters-dull.svg"']

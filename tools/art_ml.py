@@ -1,5 +1,4 @@
-"""The media library's own pictures: the display under its title, the panel under its list and the title's
-right end with Maximize.
+"""The media library's own pictures: the display under its title, and the panel under its list.
 
 The display lies across the window from the title's lower part to the list's top rim: one well with the play
 state, the clock, the song title and the bit rate at its left, and the visualizer filling the rest. The panel
@@ -8,7 +7,7 @@ middle, the volume and the LIST button. Both are a left end, a tiled middle and 
 on across the pieces. windows.py lays their controls out.
 """
 from art_bar import COLON_ROWS, COLON_X
-from art_pl import BOTTOM, PIECE_W, bottom_ground, grip, top_right
+from art_pl import BOTTOM, bottom_ground, grip
 from parts import TITLE_H, letters, lettered_button, title_button, well
 
 MARGIN, RIGHT_MARGIN = 11, 6  # the wells from the window's left, and to its right
@@ -117,17 +116,6 @@ def bottom_right(p):
     grip(p, w - 3, BOTTOM - 3)
 
 
-# --- the title's right end: Maximize and Close, focused at row 0, not at row 21; Maximize pressed at row 42
-
-TITLE_RIGHT_H = 51
-
-
-def title_right(p):
-    for y, focused in ((0, True), (21, False)):
-        top_right(p, y, focused, x=0, glyph="max")
-    title_button(p, 0, 42, "max", True)
-
-
 PICTURES = {
     "strip-left": (STRIP_LEFT, STRIP_H, strip_left),
     "strip-mid": (TILE, STRIP_H, strip_mid),
@@ -135,5 +123,4 @@ PICTURES = {
     "bottom-left": (BOTTOM_LEFT, BOTTOM, bottom_left),
     "bottom-mid": (TILE, BOTTOM, bottom_mid),
     "bottom-right": (BOTTOM_RIGHT, BOTTOM, bottom_right),
-    "title-right": (PIECE_W, TITLE_RIGHT_H, title_right),
 }

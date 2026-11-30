@@ -28,14 +28,37 @@ pub const FILES: &[(&str, &[u8])] = files!(
     "bar/mid.svg",
     "bar/right.svg",
     "bar/controls.svg",
-    "ml/title.svg",
     "ml/strip-left.svg",
     "ml/strip-mid.svg",
     "ml/strip-right.svg",
     "ml/bottom-left.svg",
     "ml/bottom-mid.svg",
     "ml/bottom-right.svg",
-    "ml/title-right.svg"
+    "title/left.svg",
+    "title/fill.svg",
+    "title/right.svg",
+    "title/plain.svg",
+    "title/close.svg",
+    "title/max.svg",
+    "title/plain-left.svg",
+    "title/min.svg",
+    "title/shade.svg",
+    "title/unshade.svg",
+    "title/menu.svg",
+    "title/name-main.svg",
+    "title/name-eq.svg",
+    "title/name-playlist.svg",
+    "title/name-library.svg",
+    "title/letters.svg",
+    "title/letters-dull.svg",
+    "plugin/under-left.svg",
+    "plugin/under-mid.svg",
+    "plugin/under-right.svg",
+    "plugin/left.svg",
+    "plugin/right.svg",
+    "plugin/bottom-left.svg",
+    "plugin/bottom-mid.svg",
+    "plugin/bottom-right.svg"
 );
 
 #[cfg(test)]
@@ -47,7 +70,7 @@ mod tests {
     #[test]
     fn every_picture_in_the_folder_is_listed() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        let mut on_disk: Vec<String> = ["", "bar", "ml"]
+        let mut on_disk: Vec<String> = ["", "bar", "ml", "plugin", "title"]
             .iter()
             .flat_map(|dir| std::fs::read_dir(root.join(dir)).unwrap().map(move |e| (dir, e.unwrap().file_name())))
             .map(|(dir, name)| std::path::Path::new(dir).join(name).to_string_lossy().into_owned())
