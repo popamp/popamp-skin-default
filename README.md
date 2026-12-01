@@ -16,11 +16,18 @@ skin takes what it leaves out. It is a complete example of the
 - `skin.toml`: the windows, their elements and the colour sets.
 - `main.svg`, `equalizer.svg`, `playlist.svg`: the pieces of the main
   window, the equalizer and the playlist, each piece once, under a comment
-  naming the element that shows it. The library and the bar view reuse
-  pieces of them.
+  naming the element that shows it: the windows' panels and displays.
+- `controls/`: the controls, one file each, with all their states:
+  `transport.svg` (Previous, Play, Pause, Stop, Next, Open),
+  `toggles.svg` (Shuffle, Repeat, EQ, PL), `volume.svg`, `balance.svg`,
+  `position.svg`, `eq-slider.svg` and `eq-buttons.svg` (ON, AUTO,
+  PRESETS). Every window and view that shows a control takes it from here,
+  so it is drawn once; its size is the one the bar view needs (an even
+  height, to sit in the bar's middle), and the other windows are laid out
+  to fit it.
 - `title/`: the shared title bar, its buttons and the windows' names.
-- `bar/`, `ml/`, `plugin/`: the bar view, the media library and the frame
-  of plug-in windows.
+- `bar/`, `ml/`, `plugin/`: the bar view's panel and its Main Menu and
+  Close, the media library and the frame of plug-in windows.
 - `text.svg`, `numbers.svg`: the lettering and the play time's digits.
 
 Besides the classic windows it has a bar view of the main window (the main

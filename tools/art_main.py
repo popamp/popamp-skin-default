@@ -1,6 +1,5 @@
 """The main window's sheets."""
-from parts import (BOX, CELL_H, button, centred, letters, lettered_button, level_colour, press, rule, thumb, title_button, title_strip,
-                   strip_ground, well, window)
+from parts import BOX, CELL_H, centred, letters, rule, thumb, title_button, title_strip, strip_ground, well, window
 
 NAME = "POPAMP"
 
@@ -45,10 +44,7 @@ def main(p):
     logo(p, *LOGO)
 
 
-# --- cbuttons.svg: the transport ----------------------------------------------------------------------
-
-TRANSPORT = (("previous", 0, 23), ("play", 23, 23), ("pause", 46, 23), ("stop", 69, 23), ("next", 92, 22))
-
+# --- the transport's signs ---------------------------------------------------------------------------
 
 def transport_glyph(name, x, y, h=8):
     """A transport sign `h` high as whole triangles, bars and squares, its top left at `x`, `y`; and its width."""
@@ -80,35 +76,6 @@ def sign(p, name, x, y, w, h, size):
     """A transport sign `size` high in the middle of the `w` x `h` box at `x`, `y`."""
     _, gw = transport_glyph(name, 0, 0, size)
     p.path(transport_glyph(name, x + (w - gw) // 2, y + (h - size) // 2, size)[0], "ink")
-
-
-def cbuttons(p):
-    p.rect(0, 0, 136, 36, "base")
-    for name, x, w in TRANSPORT:
-        for y, pressed in ((0, False), (18, True)):
-            button(p, x, y, w, 18, pressed)
-            d = press(pressed)
-            sign(p, name, x + d, y + d, w, 18, 8)
-    for y, pressed in ((0, False), (16, True)):
-        button(p, 114, y, 22, 16, pressed)
-        d = press(pressed)
-        sign(p, "eject", 114 + d, y + d, 22, 16, 8)
-
-
-# --- shufrep.svg: repeat, shuffle, EQ and PL ----------------------------------------------------------
-
-STATES = ((False, False), (False, True), (True, False), (True, True))  # off, off pressed, on, on pressed
-
-
-def shufrep(p):
-    p.rect(0, 0, 92, 85, "base")
-    for row, (on, pressed) in enumerate(STATES):
-        lettered_button(p, 0, 15 * row, 28, 15, "REP", pressed, on)
-        lettered_button(p, 28, 15 * row, 47, 15, "SHUFFLE", pressed, on)
-    for x0, pressed in ((0, False), (46, True)):
-        for y, on in ((61, False), (73, True)):
-            lettered_button(p, x0, y, 23, 12, "EQ", pressed, on)
-            lettered_button(p, x0 + 23, y, 23, 12, "PL", pressed, on)
 
 
 # --- titlebar.svg: the title strips, their buttons and the clutterbar ----------------------------------
@@ -183,50 +150,6 @@ def titlebar(p):
     shade_strip(p, 29, True)
     shade_strip(p, 42, False)
     clutterbar(p)
-
-
-# --- the sliders ---------------------------------------------------------------------------------------
-
-
-def posbar(p):
-    p.rect(0, 0, 307, 10, "body")
-    well(p, 0, 3, 248, 4)
-    p.rect(1, 4, 246, 2, "green-dim")
-    thumb(p, 248, 0, 29, 10)
-    thumb(p, 278, 0, 29, 10, True)
-
-
-FRAMES, STEP = 28, 15
-
-
-def track(p, x, y, w, k, centre=False, h=13, well_h=5):
-    """One frame of the volume or balance track: a well across its middle with the level in it, from the left or from the middle."""
-    p.rect(x, y, w, h, "body")
-    top = y + (h - well_h) // 2
-    well(p, x, top, w, well_h)
-    inside = w - 2
-    n = round(inside * k / (FRAMES - 1))
-    if centre:
-        n = round(inside * k / (FRAMES - 1) / 2) * 2
-        p.rect(x + 1 + (inside - n) // 2, top + 1, n, well_h - 2, level_colour(k))
-    else:
-        p.rect(x + 1, top + 1, n, well_h - 2, level_colour(k))
-
-
-def slider_sheet(p, x, w, centre):
-    p.rect(0, 0, 68, 433, "base")
-    for k in range(FRAMES):
-        track(p, x, STEP * k, w, k, centre)
-    thumb(p, 15, 422, 14, 11)
-    thumb(p, 0, 422, 14, 11, True)
-
-
-def volume(p):
-    slider_sheet(p, 0, 68, False)
-
-
-def balance(p):
-    slider_sheet(p, 9, 38, True)
 
 
 # --- the display's indicators --------------------------------------------------------------------------

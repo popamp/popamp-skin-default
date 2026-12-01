@@ -5,6 +5,7 @@ keep one look below the title. The bars are the shared ones: the title bar with 
 bar per window with what the shaded window shows. Each window's buttons are on both of its bars, at the same
 places; Shade turns into Unshade while the window is shaded.
 """
+import art_controls as ctl
 import art_title as tb
 from parts import TITLE_H, text_width
 from windows import area, bar_button, frames, bar_view, element, shade_bar_pieces, shade_button, title_letters_of, toml
@@ -29,11 +30,6 @@ def clicks(i):
 def pair(sheet, x, y, w, h, dy):
     """An area of a sheet, focused, and `dy` lower while the window is not."""
     return {"normal": area(sheet, x, y, w, h), "inactive": area(sheet, x, y + dy, w, h)}
-
-
-def buttons(sheet, normal, pressed=None, on=None, on_pressed=None):
-    looks = {"normal": normal, "pressed": pressed, "on": on, "on_pressed": on_pressed}
-    return {k: area(sheet, *v) for k, v in looks.items() if v}
 
 
 def name_image(window, x, table):
@@ -68,30 +64,24 @@ def main_window():
     e += element("image", (212, 41, 27, 12), v, normal=area("monoster", 29, 12, 27, 12), on=area("monoster", 29, 0, 27, 12), lit="mono")
     e += element("vis", (24, 43, 76, 16), v)
     e += element("button", (24, 43, 76, 16), v, press="cycle-vis-mode", menu="vis")
-    e += element("slider", (16, 72, 248, 10), v, value="position", track=frames("posbar", (0, 0, 248, 10)),
-                 thumb=buttons("posbar", (248, 0, 29, 10), (278, 0, 29, 10)), live=False, show="seekable", cursor="posbar",
-                 menu="seek")  # fmt: skip
-    thumb = {k: area("volume", *r) | {"offset": [0, 1]} for k, r in (("normal", (15, 422, 14, 11)), ("pressed", (0, 422, 14, 11)))}
-    e += element("slider", (107, 57, 68, 13), v, value="volume",
-                 track=frames("volume", (0, 0, 68, 13), step=(0, 15), count=28), thumb=thumb, cursor="volbal")  # fmt: skip
-    thumb = {k: area("balance", *r) | {"offset": [0, 1]} for k, r in (("normal", (15, 422, 14, 11)), ("pressed", (0, 422, 14, 11)))}
-    e += element("slider", (177, 57, 38, 13), v, value="balance",
-                 track=frames("balance", (9, 0, 38, 13), step=(0, 15), count=28, map="from-middle"),
-                 thumb=thumb, detent=16, cursor="volbal")  # fmt: skip
-    places = ((16, 88, 23, 18), (39, 88, 23, 18), (62, 88, 23, 18), (85, 88, 23, 18), (108, 88, 22, 18), (136, 89, 22, 16))
-    for i, (x, y, w, h) in enumerate(places):
-        sx = x - 16 if i < 5 else 114
-        e += element("button", (x, y, w, h), v, **buttons("cbuttons", (sx, 0, w, h), (sx, h, w, h)), **clicks(i), menu=TRANSPORT_MENUS[i])
-    toggles = (
-        ((164, 89, 47, 15), 28, 0, 28, 0, "shuffle", "toggle-shuffle", "shuffle"),
-        ((210, 89, 28, 15), 0, 0, 0, 0, "repeat", "toggle-repeat", "repeat"),
-    )
-    for (x, y, w, h), sx, _, _, _, flag, command, menu in toggles:
-        looks = buttons("shufrep", (sx, 0, w, h), (sx, 15, w, h), (sx, 30, w, h), (sx, 45, w, h))
-        e += element("toggle", (x, y, w, h), v, **looks, flag=flag, click=command, menu=menu)
-    for x, sx, flag, command in ((219, 0, "eq-window", "toggle-eq-window"), (242, 23, "playlist-window", "toggle-playlist-window")):
-        looks = buttons("shufrep", (sx, 61, 23, 12), (sx + 46, 61, 23, 12), (sx, 73, 23, 12), (sx + 46, 73, 23, 12))
-        e += element("toggle", (x, 58, 23, 12), v, **looks, flag=flag, click=command)
+    e += element("slider", (16, 72, ctl.POSITION_W, ctl.POSITION_H), v, value="position", track=ctl.position_track(),
+                 thumb=ctl.position_thumb(), live=False, show="seekable", cursor="posbar", menu="seek")  # fmt: skip
+    for value, x, more in (("volume", 107, {}), ("balance", 177, {"map": "from-middle", "detent": 16})):
+        (w, h), track, thumb = ctl.slider(value)
+        track |= {"map": more.pop("map")} if "map" in more else {}
+        e += element("slider", (x, 57, w, h), v, value=value, track=track, thumb=thumb, **more, cursor="volbal")
+    # the transport's bottoms on one row, Open a pixel up from it
+    for i, (name, x) in enumerate((("previous", 16), ("play", 39), ("pause", 62), ("stop", 85), ("next", 108), ("eject", 136))):
+        (w, h), looks = ctl.transport(name)
+        e += element("button", (x, 106 - h - (i == 5), w, h), v, **looks, **clicks(i), menu=TRANSPORT_MENUS[i])
+    x = 164  # Shuffle, and Repeat right after it, as in the bar
+    for name, command in (("shuffle", "toggle-shuffle"), ("repeat", "toggle-repeat")):
+        (w, h), looks = ctl.toggle(name)
+        e += element("toggle", (x, 89, w, h), v, **looks, flag=name, click=command, menu=name)
+        x += w
+    for name, x, flag, command in (("eq", 219, "eq-window", "toggle-eq-window"), ("playlist", 242, "playlist-window", "toggle-playlist-window")):
+        (w, h), looks = ctl.toggle(name)
+        e += element("toggle", (x, 58, w, h), v, **looks, flag=flag, click=command)
     e += ["", "[window.shade]", "size = [275, 14]", 'cursor = "wsnormal"', 'shade_bar = "main"']
     e += main_buttons()
     return e
@@ -162,16 +152,15 @@ def eq_window():
     e += ["", "[window.normal]", "size = [275, 116]", 'cursor = "eqnormal"', *title_letters_of("eq")]
     e += element("image", (0, TITLE_H, 275, 116 - TITLE_H), v, normal=area("eqmain", 0, TITLE_H, 275, 116 - TITLE_H))
     e += element("drag", (0, 0, 275, TITLE_H), v, double="toggle-eq-shade", cursor="eqtitle")
-    on = buttons("eqmain", (10, 119, 26, 12), (128, 119, 26, 12), (69, 119, 26, 12), (187, 119, 26, 12))
-    e += element("toggle", (14, 18, 26, 12), v, **on, flag="eq-on", click="toggle-eq")
-    auto = buttons("eqmain", (36, 119, 32, 12), (154, 119, 32, 12), (95, 119, 32, 12), (213, 119, 32, 12))
-    e += element("toggle", (40, 18, 32, 12), v, **auto, flag="eq-autoload", click="toggle-eq-autoload")
-    e += element("button", (217, 18, 44, 12), v, **buttons("eqmain", (224, 164, 44, 12), (224, 176, 44, 12)), menu_press="eq-presets",
-                 menu="eq-presets")  # fmt: skip
+    for name, x, flag, command in (("on", 14, "eq-on", "toggle-eq"), ("auto", 40, "eq-autoload", "toggle-eq-autoload")):
+        (w, h), looks = ctl.eq_button(name)
+        e += element("toggle", (x, 18, w, h), v, **looks, flag=flag, click=command)
+    (w, h), looks = ctl.eq_button("presets")
+    e += element("button", (217, 18, w, h), v, **looks, menu_press="eq-presets", menu="eq-presets")
+    track, thumb = ctl.eq_slider()
+    thumb = {k: t | {"offset": [1, 0]} for k, t in thumb.items()}
     for value, x in [("preamp", 21)] + [(f"eq-band-{i + 1}", 78 + 18 * i) for i in range(10)]:
-        thumb = {k: area("eqmain", 0, y, 11, 11) | {"offset": [1, 0]} for k, y in (("normal", 164), ("pressed", 176))}
-        e += element("slider", (x, 38, 14, 63), v, value=value, vertical=True,
-                     track=frames("eqmain", (13, 164, 14, 63), step=(15, 65), count=28, per_row=14, map="falling"),
+        e += element("slider", (x, 38, 14, 63), v, value=value, vertical=True, track=track | {"map": "falling"},
                      thumb=thumb, reset=31, wheel_step=-2, cursor="eqslid", menu="eq-presets")  # fmt: skip
     e += element("eq-graph", (86, 17, 113, 19), v, ground=area("eqmain", 0, 294, 113, 19), line=area("eqmain", 115, 294, 1, 19),
                  preamp=area("eqmain", 0, 314, 113, 1))

@@ -8,9 +8,12 @@ the window's name differs, one kind of button, well and thumb. text.svg and
 numbers.svg are the skin's lettering and are drawn by hand; the rest is
 written here. Running it again gives the same files.
 
-The main window, the equalizer and the playlist are drawn here on sheets in
-the classic layout, which are not written out: main.svg, equalizer.svg and
-playlist.svg hold only the pieces of them the skin shows (tools/atlas.py).
+The controls the windows share (the transport, the toggles, the sliders) are
+each drawn once, in a file of its own under controls/ (tools/art_controls.py).
+The rest of the main window, the equalizer and the playlist is drawn here on
+sheets in the classic layout, which are not written out: main.svg,
+equalizer.svg and playlist.svg hold only the pieces of them the skin shows
+(tools/atlas.py).
 """
 import os
 import sys
@@ -18,6 +21,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import art_bar  # noqa: E402
+import art_controls  # noqa: E402
 import art_eq  # noqa: E402
 import art_main  # noqa: E402
 import art_ml  # noqa: E402
@@ -31,14 +35,9 @@ from kit import Picture, colour_sets, write  # noqa: E402
 # the sheets drawn in the classic layout: (width, height, drawing); text.svg and numbers.svg are the lettering, drawn by hand
 SHEETS = {
     "main": (275, 116, art_main.main),
-    "cbuttons": (136, 36, art_main.cbuttons),
     "titlebar": (344, 87, art_main.titlebar),
-    "shufrep": (92, 85, art_main.shufrep),
-    "volume": (68, 433, art_main.volume),
-    "balance": (68, 433, art_main.balance),
     "monoster": (58, 24, art_main.monoster),
     "playpaus": (42, 9, art_main.playpaus),
-    "posbar": (307, 10, art_main.posbar),
     "eqmain": (275, 315, art_eq.eqmain),
     "eq_ex": (275, 82, art_eq.eq_ex),
     "pledit": (280, 186, art_pl.pledit),
@@ -95,6 +94,8 @@ def build(out):
     windows.ATLAS.pack()
     for name, text in windows.ATLAS.svgs(sheets).items():
         write(os.path.join(out, f"{name}.svg"), text)
+    for name, (w, h, art) in art_controls.PICTURES.items():
+        draw(os.path.join(out, "controls", f"{name}.svg"), w, h, art)
     for name, (w, h, art) in art_bar.PICTURES.items():
         draw(os.path.join(out, "bar", f"{name}.svg"), w, h, art)
     for name, (w, h, art) in art_ml.PICTURES.items():

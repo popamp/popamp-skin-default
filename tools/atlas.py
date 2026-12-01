@@ -9,8 +9,7 @@ from kit import document
 
 # The classic sheets whose pieces the skin shows, and the file of its own each one's pieces go to
 OWN = {
-    "main": "main", "cbuttons": "main", "titlebar": "main", "shufrep": "main", "volume": "main", "balance": "main",
-    "monoster": "main", "playpaus": "main", "posbar": "main",
+    "main": "main", "titlebar": "main", "monoster": "main", "playpaus": "main",
     "eqmain": "equalizer", "eq_ex": "equalizer",
     "pledit": "playlist",
 }  # fmt: skip

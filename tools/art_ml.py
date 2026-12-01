@@ -8,7 +8,7 @@ on across the pieces. windows.py lays their controls out.
 """
 from art_bar import COLON_ROWS, COLON_X
 from art_pl import BOTTOM, bottom_ground, grip
-from parts import TITLE_H, letters, lettered_button, title_button, well
+from parts import TITLE_H, letters, lettered_button, well
 
 MARGIN, RIGHT_MARGIN = 11, 6  # the wells from the window's left, and to its right
 

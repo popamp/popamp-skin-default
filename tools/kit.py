@@ -247,30 +247,32 @@ def write(path, text):
 def path_box(d):
     """The bounding box of an outline of straight lines (M, L, H, V and Z, either case)."""
     tokens = re.findall(r"[MLHVZmlhvz]|-?\d*\.?\d+", d)
-    xs, ys, x, y, start, cmd, i = [], [], 0.0, 0.0, (0.0, 0.0), "M", 0
+    xs, ys, at, start, cmd, i = [], [], (0.0, 0.0), (0.0, 0.0), "M", 0
     while i < len(tokens):
-        t = tokens[i]
-        if t.isalpha():
-            cmd, i = t, i + 1
-            if cmd in "Zz":
-                x, y = start
+        if tokens[i].isalpha():
+            cmd, i = tokens[i], i + 1
+            at = start if cmd in "Zz" else at
             continue
-        rel = cmd.islower()
-        if cmd in "MmLl":
-            nx, ny = float(tokens[i]), float(tokens[i + 1])
-            x, y = (x + nx, y + ny) if rel else (nx, ny)
-            if cmd in "Mm":
-                start, cmd = (x, y), ("l" if rel else "L")
-            i += 2
-        elif cmd in "Hh":
-            x, i = (x + float(t) if rel else float(t)), i + 1
-        elif cmd in "Vv":
-            y, i = (y + float(t) if rel else float(t)), i + 1
-        else:
+        if cmd not in "MmLlHhVv":
             raise ValueError(f"path command {cmd} in {d}")
-        xs.append(x)
-        ys.append(y)
+        at, used = path_step(cmd, tokens[i:], at)
+        if cmd in "Mm":
+            start, cmd = at, ("l" if cmd == "m" else "L")
+        i += used
+        xs.append(at[0])
+        ys.append(at[1])
     return (min(xs), min(ys), max(xs), max(ys))
+
+
+def path_step(cmd, numbers, at):
+    """Where one move or line of a path (M, L, H or V, either case) ends, and how many numbers it took."""
+    x, y = at
+    base = at if cmd.islower() else (0.0, 0.0)
+    if cmd in "Hh":
+        return (base[0] + float(numbers[0]), y), 1
+    if cmd in "Vv":
+        return (x, base[1] + float(numbers[0])), 1
+    return (base[0] + float(numbers[0]), base[1] + float(numbers[1])), 2
 
 
 def suffixed(role, kind):
