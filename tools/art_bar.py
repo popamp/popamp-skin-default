@@ -1,12 +1,11 @@
 """The bar view's own pictures: a strip of the main window's panel with the display's well along it, and its
 controls of an even height.
 
-The bar is 22 high, so only what is an even number of pixels high sits in its middle. The transport, Open, EQ
-and PL buttons are the main window's own sprites; Main Menu and Close, Shuffle and Repeat and the volume are
-drawn here again from the same parts, a pixel taller or shorter. windows.py lays them out.
+The bar is 22 high, so only what is an even number of pixels high sits in its middle. Its controls are the
+ones every window shares (art_controls.py), which are drawn to that size; only Main Menu and Close are its own.
+windows.py lays them out.
 """
-from art_main import FRAMES, STATES, track
-from parts import lettered_button, thumb, title_button, well
+from parts import title_button, well
 
 BAR_H = 22
 # The bar's fixed ends (the middle, the title's, is tiled) and the narrowest bar
@@ -51,29 +50,17 @@ def right(p):
     display(p, 0, WELL_END, right=True)
 
 
-# controls.svg: Main Menu and Close, normal over pressed; Shuffle and Repeat in their four states; the volume
+# menu.svg and close.svg: Main Menu and Close, normal beside pressed, larger than the title's so they sit in the bar's middle
 BOX = 12
-TOGGLE_H, SHUFFLE, REPEAT = 16, (2 * BOX, 47), (2 * BOX + 47, 28)
-VOLUME_W, VOLUME_H, VOLUME_WELL = 68, 14, 4
-VOLUME_TOP = len(STATES) * TOGGLE_H
-VOLUME_THUMB = (VOLUME_TOP + FRAMES * VOLUME_H, 14, 12)  # its row, width and height: normal at 15, pressed at 0
-CONTROLS_W = REPEAT[0] + REPEAT[1]
 
 
-def controls(p):
-    p.rect(0, 0, CONTROLS_W, VOLUME_THUMB[0] + VOLUME_THUMB[2], "base")
-    for x, glyph in ((0, "menu"), (BOX, "close")):
-        title_button(p, x, 0, glyph, size=BOX)
-        title_button(p, x, BOX, glyph, True, size=BOX)
-    for row, (on, pressed) in enumerate(STATES):
-        for (x, w), word in ((SHUFFLE, "SHUFFLE"), (REPEAT, "REP")):
-            lettered_button(p, x, TOGGLE_H * row, w, TOGGLE_H, word, pressed, on)
-    for k in range(FRAMES):
-        track(p, 0, VOLUME_TOP + VOLUME_H * k, VOLUME_W, k, h=VOLUME_H, well_h=VOLUME_WELL)
-    y, w, h = VOLUME_THUMB
-    thumb(p, 15, y, w, h)
-    thumb(p, 0, y, w, h, True)
+def bar_button(glyph):
+    def draw(p):
+        title_button(p, 0, 0, glyph, size=BOX)
+        title_button(p, BOX, 0, glyph, True, size=BOX)
+
+    return draw
 
 
 PICTURES = {"left": (BAR_LEFT, BAR_H, left), "mid": (8, BAR_H, mid), "right": (BAR_RIGHT, BAR_H, right),
-            "controls": (CONTROLS_W, VOLUME_THUMB[0] + VOLUME_THUMB[2], controls)}  # fmt: skip
+            "menu": (2 * BOX, BOX, bar_button("menu")), "close": (2 * BOX, BOX, bar_button("close"))}  # fmt: skip

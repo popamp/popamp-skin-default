@@ -30,16 +30,15 @@ def under(w, left_end=False, right_end=False):
     return draw
 
 
-def left(p):
-    p.rect(0, 0, SIDE, TILE, "body")
-    p.rect(0, 0, 1, TILE, "edge")
-    p.rect(SIDE - 1, 0, 1, TILE, "shadow")
+def side(first):
+    """A tile of the panel beside the well, its first column in role `first`."""
 
+    def draw(p):
+        p.rect(0, 0, SIDE, TILE, "body")
+        p.rect(0, 0, 1, TILE, first)
+        p.rect(SIDE - 1, 0, 1, TILE, "shadow")
 
-def right(p):
-    p.rect(0, 0, SIDE, TILE, "body")
-    p.rect(0, 0, 1, TILE, "rim")
-    p.rect(SIDE - 1, 0, 1, TILE, "shadow")
+    return draw
 
 
 def bottom_ground(p, w, left_end=False, right_end=False):
@@ -75,8 +74,8 @@ PICTURES = {
     "under-left": (SIDE, UNDER_H, under(SIDE, left_end=True)),
     "under-mid": (TILE, UNDER_H, under(TILE)),
     "under-right": (SIDE, UNDER_H, under(SIDE, right_end=True)),
-    "left": (SIDE, TILE, left),
-    "right": (SIDE, TILE, right),
+    "left": (SIDE, TILE, side("edge")),
+    "right": (SIDE, TILE, side("rim")),
     "bottom-left": (SIDE, BOTTOM, bottom_left),
     "bottom-mid": (TILE, BOTTOM, bottom_tile),
     "bottom-right": (END_W, BOTTOM, bottom_right),

@@ -11,23 +11,22 @@ macro_rules! files {
 pub const FILES: &[(&str, &[u8])] = files!(
     "skin.toml",
     "main.svg",
-    "cbuttons.svg",
-    "titlebar.svg",
-    "shufrep.svg",
+    "equalizer.svg",
+    "playlist.svg",
     "text.svg",
-    "volume.svg",
-    "balance.svg",
-    "monoster.svg",
-    "playpaus.svg",
     "numbers.svg",
-    "posbar.svg",
-    "eqmain.svg",
-    "eq_ex.svg",
-    "pledit.svg",
     "bar/left.svg",
     "bar/mid.svg",
     "bar/right.svg",
-    "bar/controls.svg",
+    "bar/menu.svg",
+    "bar/close.svg",
+    "controls/transport.svg",
+    "controls/toggles.svg",
+    "controls/volume.svg",
+    "controls/balance.svg",
+    "controls/position.svg",
+    "controls/eq-slider.svg",
+    "controls/eq-buttons.svg",
     "ml/strip-left.svg",
     "ml/strip-mid.svg",
     "ml/strip-right.svg",
@@ -70,7 +69,7 @@ mod tests {
     #[test]
     fn every_picture_in_the_folder_is_listed() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        let mut on_disk: Vec<String> = ["", "bar", "ml", "plugin", "title"]
+        let mut on_disk: Vec<String> = ["", "bar", "controls", "ml", "plugin", "title"]
             .iter()
             .flat_map(|dir| std::fs::read_dir(root.join(dir)).unwrap().map(move |e| (dir, e.unwrap().file_name())))
             .map(|(dir, name)| std::path::Path::new(dir).join(name).to_string_lossy().into_owned())

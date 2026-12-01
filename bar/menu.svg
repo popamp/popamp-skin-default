@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12" viewBox="0 0 24 12">
+<defs>
+<linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6780" class="face-top-stop"/><stop offset="1" stop-color="#394052" class="face-bottom-stop"/></linearGradient>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#292f3c" class="sunk-top-stop"/><stop offset="1" stop-color="#394052" class="face-bottom-stop"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="12" height="12" fill="url(#g0)"/>
+<path d="M0 0H12V1H1V12H0Z" fill="#8d95a8" class="face-light"/>
+<path d="M11 1H12V12H1V11H11Z" fill="#12151c" class="shadow"/>
+<path d="M2 2h8v2h-8zM2 5h8v2h-8zM2 8h8v2h-8z" fill="#e6eaf2" class="ink"/>
+<rect x="12" y="0" width="12" height="12" fill="url(#g1)"/>
+<path d="M12 0H24V1H13V12H12Z" fill="#12151c" class="shadow"/>
+<path d="M23 1H24V12H13V11H23Z" fill="#5d6780" class="face-top"/>
+<path d="M15 3h8v2h-8zM15 6h8v2h-8zM15 9h8v2h-8z" fill="#e6eaf2" class="ink"/>
+</svg>

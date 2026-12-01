@@ -5,9 +5,11 @@ keep one look below the title. The bars are the shared ones: the title bar with 
 bar per window with what the shaded window shows. Each window's buttons are on both of its bars, at the same
 places; Shade turns into Unshade while the window is shaded.
 """
+import art_controls as ctl
+from art_main import MAIN_H, MONO_STEREO, MONO_STEREO_TOP, MONOSTER
 import art_title as tb
-from parts import TITLE_H, text_width
-from windows import area, bar_button, bar_view, element, shade_bar_pieces, shade_button, title_letters_of, toml
+from parts import CELL_H, TITLE_H, text_width
+from windows import area, bar_button, frames, bar_view, element, shade_bar_pieces, shade_button, title_letters_of, toml
 
 TRANSPORT = (
     ("previous", "back5s", "start-of-list"),
@@ -31,11 +33,6 @@ def pair(sheet, x, y, w, h, dy):
     return {"normal": area(sheet, x, y, w, h), "inactive": area(sheet, x, y + dy, w, h)}
 
 
-def buttons(sheet, normal, pressed=None, on=None, on_pressed=None):
-    looks = {"normal": normal, "pressed": pressed, "on": on, "on_pressed": on_pressed}
-    return {k: area(sheet, *v) for k, v in looks.items() if v}
-
-
 def name_image(window, x, table):
     """The window's name on a shade bar, by focus."""
     w = text_width(tb.NAMES[window])
@@ -53,8 +50,8 @@ def window_head(id, placement, empty_press, wheel):
 def main_window():
     v = "normal"
     e = window_head("main", "free", "move-if-easy", ["wheel_volume = 8"])
-    e += ["", "[window.normal]", "size = [275, 116]", 'cursor = "normal"', *title_letters_of("main")]
-    e += element("image", (0, TITLE_H, 275, 116 - TITLE_H), v, normal=area("main", 0, TITLE_H, 275, 116 - TITLE_H))
+    e += ["", "[window.normal]", f"size = [275, {MAIN_H}]", 'cursor = "normal"', *title_letters_of("main")]
+    e += element("image", (0, TITLE_H, 275, MAIN_H - TITLE_H), v, normal=area("main", 0, TITLE_H, 275, MAIN_H - TITLE_H))
     e += element("drag", (0, 0, 275, TITLE_H), v, double="toggle-windowshade", cursor="titlebar")
     e += clutter_bar(v)
     e += status(v)
@@ -64,34 +61,27 @@ def main_window():
                  tip="Song Title (right-click for options)", menu="song-title")  # fmt: skip
     e += element("text", (111, 43, 15, 6), v, text="kbps")
     e += element("text", (156, 43, 10, 6), v, text="khz")
-    e += element("image", (239, 41, 29, 12), v, normal=area("monoster", 0, 12, 29, 12), on=area("monoster", 0, 0, 29, 12), lit="stereo")
-    e += element("image", (212, 41, 27, 12), v, normal=area("monoster", 29, 12, 27, 12), on=area("monoster", 29, 0, 27, 12), lit="mono")
+    e += mono_stereo(v)
     e += element("vis", (24, 43, 76, 16), v)
     e += element("button", (24, 43, 76, 16), v, press="cycle-vis-mode", menu="vis")
-    e += element("slider", (16, 72, 248, 10), v, value="position", track={"file": "posbar.svg", "first": [0, 0, 248, 10]},
-                 thumb=buttons("posbar", (248, 0, 29, 10), (278, 0, 29, 10)), live=False, show="seekable", cursor="posbar",
-                 menu="seek")  # fmt: skip
-    thumb = {k: area("volume", *r) | {"offset": [0, 1]} for k, r in (("normal", (15, 422, 14, 11)), ("pressed", (0, 422, 14, 11)))}
-    e += element("slider", (107, 57, 68, 13), v, value="volume",
-                 track={"file": "volume.svg", "first": [0, 0, 68, 13], "step": [0, 15], "count": 28}, thumb=thumb, cursor="volbal")  # fmt: skip
-    thumb = {k: x | {"file": "balance.svg"} for k, x in thumb.items()}
-    e += element("slider", (177, 57, 38, 13), v, value="balance",
-                 track={"file": "balance.svg", "first": [9, 0, 38, 13], "step": [0, 15], "count": 28, "map": "from-middle"},
-                 thumb=thumb, detent=16, cursor="volbal")  # fmt: skip
-    places = ((16, 88, 23, 18), (39, 88, 23, 18), (62, 88, 23, 18), (85, 88, 23, 18), (108, 88, 22, 18), (136, 89, 22, 16))
-    for i, (x, y, w, h) in enumerate(places):
-        sx = x - 16 if i < 5 else 114
-        e += element("button", (x, y, w, h), v, **buttons("cbuttons", (sx, 0, w, h), (sx, h, w, h)), **clicks(i), menu=TRANSPORT_MENUS[i])
-    toggles = (
-        ((164, 89, 47, 15), 28, 0, 28, 0, "shuffle", "toggle-shuffle", "shuffle"),
-        ((210, 89, 28, 15), 0, 0, 0, 0, "repeat", "toggle-repeat", "repeat"),
-    )
-    for (x, y, w, h), sx, _, _, _, flag, command, menu in toggles:
-        looks = buttons("shufrep", (sx, 0, w, h), (sx, 15, w, h), (sx, 30, w, h), (sx, 45, w, h))
-        e += element("toggle", (x, y, w, h), v, **looks, flag=flag, click=command, menu=menu)
-    for x, sx, flag, command in ((219, 0, "eq-window", "toggle-eq-window"), (242, 23, "playlist-window", "toggle-playlist-window")):
-        looks = buttons("shufrep", (sx, 61, 23, 12), (sx + 46, 61, 23, 12), (sx, 73, 23, 12), (sx + 46, 73, 23, 12))
-        e += element("toggle", (x, 58, 23, 12), v, **looks, flag=flag, click=command)
+    e += element("slider", (16, 76, ctl.POSITION_W, ctl.POSITION_H), v, value="position", track=ctl.position_track(),
+                 thumb=ctl.position_thumb(), live=False, show="seekable", cursor="posbar", menu="seek")  # fmt: skip
+    for value, x, more in (("volume", 107, {}), ("balance", 177, {"map": "from-middle", "detent": 16})):
+        (w, h), track, thumb = ctl.slider(value)
+        track |= {"map": more.pop("map")} if "map" in more else {}
+        e += element("slider", (x, 57, w, h), v, value=value, track=track, thumb=thumb, **more, cursor="volbal")
+    # the transport's bottoms on one row, Open a pixel up from it
+    for i, (name, x) in enumerate((("previous", 16), ("play", 39), ("pause", 62), ("stop", 85), ("next", 108), ("eject", 136))):
+        (w, h), looks = ctl.transport(name)
+        e += element("button", (x, 110 - h - (i == 5), w, h), v, **looks, **clicks(i), menu=TRANSPORT_MENUS[i])
+    x = 164  # Shuffle, and Repeat right after it, as in the bar
+    for name, command in (("shuffle", "toggle-shuffle"), ("repeat", "toggle-repeat")):
+        (w, h), looks = ctl.toggle(name)
+        e += element("toggle", (x, 93, w, h), v, **looks, flag=name, click=command, menu=name)
+        x += w
+    for name, x, flag, command in (("eq", 219, "eq-window", "toggle-eq-window"), ("playlist", 242, "playlist-window", "toggle-playlist-window")):
+        (w, h), looks = ctl.toggle(name)
+        e += element("toggle", (x, 58, w, h), v, **looks, flag=flag, click=command)
     e += ["", "[window.shade]", "size = [275, 14]", 'cursor = "wsnormal"', 'shade_bar = "main"']
     e += main_buttons()
     return e
@@ -110,18 +100,32 @@ def _title(glyph, pressed=False):
     return {"file": f"title/{glyph}.svg", "area": [tb.BOX if pressed else 0, 0, tb.BOX, tb.BOX]}
 
 
+def mono_stereo(v, gap=4):
+    """MONO and STEREO, `gap` apart in the middle of their well, each lit while the track is."""
+    words = [(word, text_width(word)) for word in ("MONO", "STEREO")]
+    wx, wy, ww, wh = MONOSTER
+    x, y, h = wx + 1 + (ww - 2 - sum(w for _, w in words) - gap) // 2, wy + 1, wh - 2  # inside the well's rim
+    sy = MONO_STEREO_TOP - (h - CELL_H) // 2  # the sheet's row at the well's inner top, the words in its middle
+    e = []
+    for word, w in words:
+        sx = MONO_STEREO[word]
+        e += element("image", (x, y, w, h), v, normal=area("monoster", sx, 12 + sy, w, h), on=area("monoster", sx, sy, w, h), lit=word.lower())
+        x += w + gap
+    return e
+
+
 def clutter_bar(v):
     """The O A I D V buttons; A and D light up while their option is on."""
-    e = element("image", (10, 22, 8, 43), v, normal=area("titlebar", 304, 0, 8, 43))
+    e = element("image", (10, 21, 8, 41), v, normal=area("titlebar", 304, 0, 8, 41))  # inside the display's well, 21 to 61
     lit = lambda x, y, w, h: {k: area("titlebar", x, y, w, h) for k in ("pressed", "on", "on_pressed")}
     lit_button = lambda x, y, w, h: {"pressed": area("titlebar", x, y, w, h)}
-    e += element("button", (10, 22, 8, 11), v, menu_press="options", tip="Options Menu")
-    e += element("toggle", (10, 33, 8, 7), v, **lit(312, 55, 8, 7), flag="always-on-top", click="toggle-always-on-top",
+    e += element("button", (10, 21, 8, 11), v, menu_press="options", tip="Options Menu")
+    e += element("toggle", (10, 32, 8, 7), v, **lit(312, 55, 8, 7), flag="always-on-top", click="toggle-always-on-top",
                  tip="Toggle Always-On-Top")  # fmt: skip
-    e += element("button", (10, 40, 8, 7), v, **lit_button(320, 62, 8, 7), click="file-info", tip="File Info Box")
-    e += element("toggle", (10, 47, 8, 8), v, **lit(328, 69, 8, 8), flag="double-size", click="toggle-double-size",
+    e += element("button", (10, 39, 8, 7), v, **lit_button(320, 62, 8, 7), click="file-info", tip="File Info Box")
+    e += element("toggle", (10, 46, 8, 8), v, **lit(328, 69, 8, 8), flag="double-size", click="toggle-double-size",
                  tip="Toggle Doublesize Mode")  # fmt: skip
-    e += element("button", (10, 55, 8, 10), v, **lit_button(336, 77, 8, 7), menu_release="vis", tip="Visualization Menu", menu="vis")
+    e += element("button", (10, 54, 8, 8), v, **lit_button(336, 77, 8, 7), menu_release="vis", tip="Visualization Menu", menu="vis")
     return e
 
 
@@ -145,7 +149,7 @@ def main_shade_bar():
     e += element("image", (167, 2, 59, 10), t, normal=strip(167, 59, 10))
     e += element("image", (226, 4, 17, 7), t, normal=strip(226, 17, 7, 4))
     e += element("text", (130, 4, 25, 6), t, text="short-time", hide="stopped")
-    e += element("slider", (226, 4, 17, 7), t, value="position", track={"file": "titlebar.svg", "first": [0, 36, 17, 7]},
+    e += element("slider", (226, 4, 17, 7), t, value="position", track=frames("titlebar", (0, 36, 17, 7)),
                  thumb={"normal": area("titlebar", 20, 36, 3, 7)}, live=False, show="seekable", cursor="wsposbar")  # fmt: skip
     spots = ((169, 8), (177, 10), (187, 10), (197, 9), (206, 8), (216, 9))
     for i, (x, w) in enumerate(spots):
@@ -162,18 +166,18 @@ def eq_window():
     e += ["", "[window.normal]", "size = [275, 116]", 'cursor = "eqnormal"', *title_letters_of("eq")]
     e += element("image", (0, TITLE_H, 275, 116 - TITLE_H), v, normal=area("eqmain", 0, TITLE_H, 275, 116 - TITLE_H))
     e += element("drag", (0, 0, 275, TITLE_H), v, double="toggle-eq-shade", cursor="eqtitle")
-    on = buttons("eqmain", (10, 119, 26, 12), (128, 119, 26, 12), (69, 119, 26, 12), (187, 119, 26, 12))
-    e += element("toggle", (14, 18, 26, 12), v, **on, flag="eq-on", click="toggle-eq")
-    auto = buttons("eqmain", (36, 119, 32, 12), (154, 119, 32, 12), (95, 119, 32, 12), (213, 119, 32, 12))
-    e += element("toggle", (40, 18, 32, 12), v, **auto, flag="eq-autoload", click="toggle-eq-autoload")
-    e += element("button", (217, 18, 44, 12), v, **buttons("eqmain", (224, 164, 44, 12), (224, 176, 44, 12)), menu_press="eq-presets",
-                 menu="eq-presets")  # fmt: skip
+    for name, x, flag, command in (("on", 14, "eq-on", "toggle-eq"), ("auto", 40, "eq-autoload", "toggle-eq-autoload")):
+        (w, h), looks = ctl.eq_button(name)
+        e += element("toggle", (x, 18, w, h), v, **looks, flag=flag, click=command)
+    (w, h), looks = ctl.eq_button("presets")
+    e += element("button", (217, 18, w, h), v, **looks, menu_press="eq-presets", menu="eq-presets")
+    track, thumb = ctl.eq_slider()
+    thumb = {k: t | {"offset": [1, 0]} for k, t in thumb.items()}
     for value, x in [("preamp", 21)] + [(f"eq-band-{i + 1}", 78 + 18 * i) for i in range(10)]:
-        thumb = {k: area("eqmain", 0, y, 11, 11) | {"offset": [1, 0]} for k, y in (("normal", 164), ("pressed", 176))}
-        e += element("slider", (x, 38, 14, 63), v, value=value, vertical=True,
-                     track={"file": "eqmain.svg", "first": [13, 164, 14, 63], "step": [15, 65], "count": 28, "per_row": 14, "map": "falling"},
+        e += element("slider", (x, 38, 14, 63), v, value=value, vertical=True, track=track | {"map": "falling"},
                      thumb=thumb, reset=31, wheel_step=-2, cursor="eqslid", menu="eq-presets")  # fmt: skip
-    e += element("eq-graph", (86, 17, 113, 19), v)
+    e += element("eq-graph", (86, 17, 113, 19), v, ground=area("eqmain", 0, 294, 113, 19), line=area("eqmain", 115, 294, 1, 19),
+                 preamp=area("eqmain", 0, 314, 113, 1))
     e += ["", "[window.shade]", "size = [275, 14]", 'cursor = "eqnormal"', 'shade_bar = "eq"']
     e += shade_button(12, "toggle-eq-shade")
     e += bar_button("close", 2, click="toggle-eq-window", cursor="eqclose")

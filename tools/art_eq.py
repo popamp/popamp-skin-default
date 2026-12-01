@@ -1,6 +1,6 @@
 """The equalizer's sheets."""
 from parts import (
-    BOX, RIGHT_BUTTONS, RULES_TO, STRIP, centred, lettered_button, letters, level_colour, strip_ground, thumb, title_button, title_rules,
+    BOX, RIGHT_BUTTONS, RULES_TO, STRIP, centred, letters, level_colour, strip_ground, title_button, title_rules,
     title_strip, well, window,
 )
 
@@ -9,8 +9,6 @@ GRAPH = (85, 16, 115, 21)  # the graph's well round its 113 x 19 picture at 86, 
 BANDS = [21] + [78 + 18 * i for i in range(10)]  # the preamp's and the bands' sliders, 14 x 63 from row 38
 FREQUENCIES = ("PRE", "60", "170", "310", "600", "1K", "3K", "6K", "12K", "14K", "16K")
 SCALE = (("+12", 39), ("0", 66), ("-12", 94))  # beside the preamp: text, top
-TOGGLES = (("ON", 26, (10, 128, 69, 187)), ("AUTO", 32, (36, 154, 95, 213)))  # word, width, x: off, off pressed, on, on pressed
-TOGGLE_Y = 119
 FRAME_W, FRAME_H = 14, 63
 
 
@@ -45,17 +43,8 @@ def eqmain(p):
     eq_window(p)
     title_button(p, 0, 116, "close")
     title_button(p, 0, 116 + BOX, "close", True)
-    for word, w, xs in TOGGLES:
-        for x, (on, pressed) in zip(xs, ((False, False), (False, True), (True, False), (True, True))):
-            lettered_button(p, x, TOGGLE_Y, w, 12, word, pressed, on)
     title_strip(p, 0, 134, 275, NAME, True)
     title_strip(p, 0, 149, 275, NAME, False)
-    for k in range(28):
-        slider_frame(p, 13 + (k % 14) * 15, 164 + (k // 14) * 65, k)
-    thumb(p, 0, 164, 11, 11, grip="h")
-    thumb(p, 0, 176, 11, 11, True, grip="h")
-    lettered_button(p, 224, 164, 44, 12, "PRESETS")
-    lettered_button(p, 224, 176, 44, 12, "PRESETS", True)
     graph(p)
 
 

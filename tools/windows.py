@@ -1,11 +1,11 @@
 """The windows skin.toml lays out itself: the shared title bar, the main window's bar view, the media library
 and the frame of plug-in windows."""
-from art_bar import (BAR_H, BAR_LEFT, BAR_MIN, BAR_RIGHT, BOX, CLOCK, DISPLAY_X, REPEAT, SHUFFLE, THUMB_TOP, TOGGLE_H, VOLUME_H,
-                     VOLUME_THUMB, VOLUME_TOP, VOLUME_W)
-from art_main import STATES
+import art_controls as ctl
+from art_bar import BAR_H, BAR_LEFT, BAR_MIN, BAR_RIGHT, BOX, CLOCK, DISPLAY_X, THUMB_TOP
 import art_ml as ml
 import art_plugin as pg
 import art_title as tb
+from atlas import Atlas
 from parts import TITLE_H, text_width
 
 
@@ -22,14 +22,22 @@ def toml(v):
 def element(kind, place, view="bar", **keys):
     """One element as TOML; a place with a text in it is `edges`, else `rect`. `view` is the window's view
     it is in, or the whole table name for one elsewhere (a shade bar's)."""
+    ATLAS.label(" ".join([kind, *(str(keys[k]) for k in ("value", "flag", "click", "menu_press", "text", "show") if k in keys)]))
     where = "edges" if any(isinstance(v, str) for v in place) else "rect"
     table = view if "." in view else f"window.{view}.element"
     return ["", f"[[{table}]]", f'type = "{kind}"', f"{where} = {toml(list(place))}",
             *(f"{k} = {toml(v)}" for k, v in keys.items())]  # fmt: skip
 
 
+ATLAS = Atlas()  # where the classic sheets' pieces go in the windows' own files
+
+
 def area(sheet, x, y, w, h):
-    return {"file": f"{sheet}.svg", "area": [x, y, w, h]}
+    return ATLAS.area(sheet, x, y, w, h)
+
+
+def frames(sheet, first, **keys):
+    return ATLAS.frames(sheet, first, **keys)
 
 
 def end(x):
@@ -37,20 +45,28 @@ def end(x):
     return f"end-{BAR_RIGHT - x}"
 
 
-def sprite(sheet, w, h, normal, pressed):
-    return {"normal": area(sheet, *normal, w, h), "pressed": area(sheet, *pressed, w, h)}
+def toggle(name, x, flag, click, **more):
+    """A toggle in the bar's right end, `x` from where that end starts, in the bar's middle."""
+    (w, h), looks = ctl.toggle(name)
+    y = middle(h)
+    return element("toggle", (end(x), y, end(x + w), y + h), **looks, flag=flag, click=click, **more)
 
 
-def toggle(sheet, states, w, h, at, flag, click, **more):
-    """A toggle: `states` are its off, off pressed, on and on pressed corners in `sheet`."""
-    x, y = at
-    pics = {k: area(sheet, sx, sy, w, h) for k, (sx, sy) in zip(("normal", "pressed", "on", "on_pressed"), states)}
-    return element("toggle", (end(x), y, end(x + w), y + h), **pics, flag=flag, click=click, **more)
-
-
+# The transport left to right: its button, what a click runs, its tip, and what Shift, Ctrl and the menu do
+TRANSPORT = (
+    ("previous", "previous", "Previous", {"shift": "back5s", "ctrl": "start-of-list", "menu": "previous"}),
+    ("play", "play", "Play", {"shift": "open-file", "ctrl": "open-url", "menu": "play"}),
+    ("pause", "pause", "Pause", {"menu": "pause"}),
+    ("stop", "stop", "Stop", {"shift": "stop-fadeout", "ctrl": "stop-after-current", "menu": "stop"}),
+    ("next", "next", "Next", {"shift": "fwd5s", "ctrl": "end-of-list", "menu": "next"}),
+)
 GAP = 3  # between the bar's ends and Main Menu and Close, and between them and their neighbours
 TRANSPORT_X = GAP + BOX + GAP
-CONTROLS = "bar/controls"
+
+
+def bar_picture(name):
+    """Main Menu's or Close's normal and pressed pictures in the bar, side by side in its own file."""
+    return {"normal": {"file": f"bar/{name}.svg", "area": [0, 0, BOX, BOX]}, "pressed": {"file": f"bar/{name}.svg", "area": [BOX, 0, BOX, BOX]}}
 
 
 def middle(h):
@@ -65,19 +81,12 @@ def bar_view():
     e += element("image", (0, 0, BAR_LEFT, BAR_H), normal="bar/left.svg")
     e += element("image", (BAR_LEFT, 0, end(0), BAR_H), normal="bar/mid.svg", fill="tile")
     e += element("image", (end(0), 0, "end", BAR_H), normal="bar/right.svg")
-    e += element("button", (GAP, mid, b, b), **sprite(CONTROLS, b, b, (0, 0), (0, b)),
-                 menu_press="main", cursor="mainmenu", tip="Main Menu")  # fmt: skip
-    transport = (
-        (0, 23, "previous", "Previous", {"shift": "back5s", "ctrl": "start-of-list", "menu": "previous"}),
-        (23, 23, "play", "Play", {"shift": "open-file", "ctrl": "open-url", "menu": "play"}),
-        (46, 23, "pause", "Pause", {"menu": "pause"}),
-        (69, 23, "stop", "Stop", {"shift": "stop-fadeout", "ctrl": "stop-after-current", "menu": "stop"}),
-        (92, 22, "next", "Next", {"shift": "fwd5s", "ctrl": "end-of-list", "menu": "next"}),
-    )
-    for sx, w, click, tip, more in transport:
-        e += element("button", (TRANSPORT_X + sx, middle(18), w, 18), **sprite("cbuttons", w, 18, (sx, 0), (sx, 18)), click=click,
-                     **more, tip=tip)  # fmt: skip
-    e += element("button", (TRANSPORT_X + 114 + GAP, middle(16), 22, 16), **sprite("cbuttons", 22, 16, (114, 0), (114, 16)),
+    e += element("button", (GAP, mid, b, b), **bar_picture("menu"), menu_press="main", cursor="mainmenu", tip="Main Menu")
+    for sx, (name, click, tip, more) in zip((0, 23, 46, 69, 92), TRANSPORT):
+        (w, h), looks = ctl.transport(name)
+        e += element("button", (TRANSPORT_X + sx, middle(h), w, h), **looks, click=click, **more, tip=tip)
+    (w, h), looks = ctl.transport("eject")
+    e += element("button", (TRANSPORT_X + 114 + GAP, middle(h), w, h), **looks,
                  click="open-file", shift="open-folder", ctrl="open-url", menu="eject", tip="Open")  # fmt: skip
     for sx, state in ((0, "playing"), (9, "paused"), (18, "stopped")):
         e += element("image", (DISPLAY_X + 4, middle(9), 9, 9), normal=area("playpaus", sx, 0, 9, 9), show=state)
@@ -87,21 +96,18 @@ def bar_view():
     e += element("button", (BAR_LEFT - 80, middle(16), 76, 16), press="cycle-vis-mode", menu="vis")
     e += element("marquee", (BAR_LEFT + 3, 3, end(-3), 9), double="file-info", cursor="songname",
                  tip="Song Title (right-click for options)", menu="song-title")  # fmt: skip
-    thumb = sprite("posbar", 29, 10, (248, 0), (278, 0))
-    e += element("slider", (BAR_LEFT, THUMB_TOP, end(0), THUMB_TOP + 10), value="position", thumb=thumb, thumb_len=29,
+    tw = ctl.POSITION_THUMB[0]
+    e += element("slider", (BAR_LEFT, THUMB_TOP, end(0), THUMB_TOP + 10), value="position", thumb=ctl.position_thumb(), thumb_len=tw,
                  live=False, show="seekable", cursor="posbar", menu="seek")  # fmt: skip
-    e += volume((end(9), middle(VOLUME_H)))
-    eq = ((0, 61), (46, 61), (0, 73), (46, 73))
-    e += toggle("shufrep", eq, 23, 12, (82, middle(12)), "eq-window", "toggle-eq-window")
-    e += toggle("shufrep", [(x + 23, y) for x, y in eq], 23, 12, (106, middle(12)), "playlist-window", "toggle-playlist-window")
-    rows = [TOGGLE_H * i for i in range(len(STATES))]
-    (sx, sw), (rx, rw) = SHUFFLE, REPEAT
-    e += toggle(CONTROLS, [(sx, y) for y in rows], sw, TOGGLE_H, (133, middle(TOGGLE_H)), "shuffle", "toggle-shuffle", menu="shuffle")
-    e += toggle(CONTROLS, [(rx, y) for y in rows], rw, TOGGLE_H, (133 + sw, middle(TOGGLE_H)), "repeat", "toggle-repeat", menu="repeat")
+    e += volume((end(9), middle(ctl.SLIDER_H)))
+    e += toggle("eq", 82, "eq-window", "toggle-eq-window")
+    e += toggle("playlist", 106, "playlist-window", "toggle-playlist-window")
+    sw, rw = ctl.toggle("shuffle")[0][0], ctl.toggle("repeat")[0][0]
+    e += toggle("shuffle", 133, "shuffle", "toggle-shuffle", menu="shuffle")
+    e += toggle("repeat", 133 + sw, "repeat", "toggle-repeat", menu="repeat")
     close = 133 + sw + rw + GAP
     assert close + b + GAP == BAR_RIGHT, "Close sits as far from the bar's end as from Repeat"
-    e += element("button", (end(close), mid, end(close + b), mid + b), **sprite(CONTROLS, b, b, (b, 0), (b, b)),
-                 click="exit", tip="Close")  # fmt: skip
+    e += element("button", (end(close), mid, end(close + b), mid + b), **bar_picture("close"), click="exit", tip="Close")
     return e
 
 
@@ -167,29 +173,24 @@ def bottom_controls(v):
     and LIST under it."""
     at = lambda y: f"end-{ml.BOTTOM - y}"
     e = element("slider", (ml.MARGIN, at(ml.SEEK_TOP), f"end-{ml.RIGHT_MARGIN}", at(ml.SEEK_TOP + 10)), v, value="position",
-                thumb=sprite("posbar", 29, 10, (248, 0), (278, 0)), thumb_len=29, live=False, show="seekable", cursor="posbar",
+                thumb=ctl.position_thumb(), thumb_len=ctl.POSITION_THUMB[0], live=False, show="seekable", cursor="posbar",
                 menu="seek")  # fmt: skip
     sx, sy, sw, sh = ml.STATUS
     e += element("text", (sx + 3, at(sy + 3), sx + sw - 3, at(sy + 9)), v, text="library-status")
     left = ml.TRANSPORT_W // 2
-    transport = (
-        (0, 23, "previous", "Previous", {"shift": "back5s", "ctrl": "start-of-list", "menu": "previous"}),
-        (23, 23, "library-play", "Play the picked track", {"shift": "open-file", "ctrl": "open-url", "menu": "play"}),
-        (46, 23, "pause", "Pause", {"menu": "pause"}),
-        (69, 23, "stop", "Stop", {"shift": "stop-fadeout", "ctrl": "stop-after-current", "menu": "stop"}),
-        (92, 22, "next", "Next", {"shift": "fwd5s", "ctrl": "end-of-list", "menu": "next"}),
-    )
     y = ml.BUTTONS_TOP
-    for x, bw, click, tip, more in transport:
-        e += element("button", (centre(x - left), at(y), centre(x + bw - left), at(y + 18)), v,
-                     **sprite("cbuttons", bw, 18, (x, 0), (x, 18)), click=click, **more, tip=tip)  # fmt: skip
+    library = {"play": ("library-play", "Play the picked track")}
+    for x, (name, click, tip, more) in zip((0, 23, 46, 69, 92), TRANSPORT):
+        click, tip = library.get(name, (click, tip))
+        (bw, bh), looks = ctl.transport(name)
+        e += element("button", (centre(x - left), at(y), centre(x + bw - left), at(y + bh)), v, **looks, click=click, **more, tip=tip)
     x = 113 + GAP
-    e += element("button", (centre(x - left), at(y + 1), centre(x + 22 - left), at(y + 17)), v,
-                 **sprite("cbuttons", 22, 16, (114, 0), (114, 16)), click="open-file", shift="open-folder", ctrl="open-url", menu="eject",
-                 tip="Open")  # fmt: skip
+    (bw, bh), looks = ctl.transport("eject")
+    e += element("button", (centre(x - left), at(y + 1), centre(x + bw - left), at(y + 1 + bh)), v,
+                 **looks, click="open-file", shift="open-folder", ctrl="open-url", menu="eject", tip="Open")  # fmt: skip
     lx, ly, lw, lh = ml.LIST_BUTTON
     from_end = ml.BOTTOM_RIGHT - lx
-    e += volume((f"end-{from_end + 6 + VOLUME_W}", at(y + (18 - VOLUME_H) // 2)), v)
+    e += volume((f"end-{from_end + 6 + ctl.VOLUME_W}", at(y + (18 - ctl.SLIDER_H) // 2)), v)
     e += element("button", (f"end-{from_end}", at(ly), f"end-{from_end - lw}", at(ly + lh)), v, menu_release="library",
                  tip="Library Menu")  # fmt: skip
     return e
@@ -198,13 +199,10 @@ def bottom_controls(v):
 def volume(at, view="bar"):
     """The bar's volume slider with its left top corner at `at`, counted from the window's end."""
     x, y = at
-    right = f"end-{int(x[4:]) - VOLUME_W}"
-    bottom = f"end-{int(y[4:]) - VOLUME_H}" if isinstance(y, str) else y + VOLUME_H
-    track = {"file": f"{CONTROLS}.svg", "first": [0, VOLUME_TOP, VOLUME_W, VOLUME_H], "step": [0, VOLUME_H], "count": 28}
-    ty, tw, th = VOLUME_THUMB
-    thumb = {"normal": area(CONTROLS, 15, ty, tw, th), "pressed": area(CONTROLS, 0, ty, tw, th)}
-    thumb = {k: v | {"offset": [0, (VOLUME_H - th) // 2]} for k, v in thumb.items()}
-    return element("slider", (x, y, right, bottom), view, value="volume", track=track, thumb=thumb, thumb_len=tw, reset=200,
+    (w, h), track, thumb = ctl.slider("volume")
+    right = f"end-{int(x[4:]) - w}"
+    bottom = f"end-{int(y[4:]) - h}" if isinstance(y, str) else y + h
+    return element("slider", (x, y, right, bottom), view, value="volume", track=track, thumb=thumb, thumb_len=ctl.THUMB[0], reset=200,
                    wheel_step=8, cursor="volbal", tip="Volume")  # fmt: skip
 
 

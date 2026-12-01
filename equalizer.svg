@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="275" height="123" viewBox="0 0 275 123">
+<defs>
+<linearGradient id="eqexg0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d6293" class="title-top-stop"/><stop offset="1" stop-color="#2a334b" class="title-bottom-stop"/></linearGradient>
+<linearGradient id="eqexg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6780" class="face-top-stop"/><stop offset="1" stop-color="#394052" class="face-bottom-stop"/></linearGradient>
+<linearGradient id="eqexg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e48" class="dull-top-stop"/><stop offset="1" stop-color="#25282f" class="dull-bottom-stop"/></linearGradient>
+<linearGradient id="eqexg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#292f3c" class="sunk-top-stop"/><stop offset="1" stop-color="#394052" class="face-bottom-stop"/></linearGradient>
+<linearGradient id="eqmaing0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d6293" class="title-top-stop"/><stop offset="1" stop-color="#2a334b" class="title-bottom-stop"/></linearGradient>
+<linearGradient id="eqmaing1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6780" class="face-top-stop"/><stop offset="1" stop-color="#394052" class="face-bottom-stop"/></linearGradient>
+<linearGradient id="eqmaing2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#292f3c" class="sunk-top-stop"/><stop offset="1" stop-color="#394052" class="face-bottom-stop"/></linearGradient>
+<linearGradient id="eqmaing3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e48" class="dull-top-stop"/><stop offset="1" stop-color="#25282f" class="dull-bottom-stop"/></linearGradient>
+<clipPath id="c0"><rect x="0" y="14" width="275" height="102"/></clipPath>
+<clipPath id="c1"><rect x="0" y="294" width="113" height="19"/></clipPath>
+<clipPath id="c2"><rect x="115" y="294" width="1" height="19"/></clipPath>
+<clipPath id="c3"><rect x="60" y="3" width="99" height="9"/></clipPath>
+<clipPath id="c4"><rect x="163" y="3" width="44" height="9"/></clipPath>
+<clipPath id="c5"><rect x="1" y="30" width="3" height="7"/></clipPath>
+<clipPath id="c6"><rect x="4" y="30" width="3" height="7"/></clipPath>
+<clipPath id="c7"><rect x="7" y="30" width="3" height="7"/></clipPath>
+<clipPath id="c8"><rect x="11" y="30" width="3" height="7"/></clipPath>
+<clipPath id="c9"><rect x="14" y="30" width="3" height="7"/></clipPath>
+<clipPath id="c10"><rect x="17" y="30" width="3" height="7"/></clipPath>
+<clipPath id="c11"><rect x="0" y="314" width="113" height="1"/></clipPath>
+</defs>
+<!-- image -->
+<g transform="translate(0 -14)" clip-path="url(#c0)">
+<rect x="0" y="0" width="275" height="315" fill="#262b38" class="base"/>
+<rect x="0" y="0" width="275" height="116" fill="#2f3545" class="body"/>
+<path d="M0 0H275V1H1V116H0Z" fill="#666d7f" class="edge"/>
+<path d="M274 1H275V116H1V115H274Z" fill="#12151c" class="shadow"/>
+<path d="M85 16H200V17H86V37H85Z" fill="#12151c" class="shadow"/>
+<path d="M199 17H200V37H86V36H199Z" fill="#3b4358" class="rim"/>
+<rect x="86" y="17" width="113" height="19" fill="#06090d" class="lcd"/>
+<path d="M21 104H24V105H25V106H24V107H22V109H21zM22 105V106H24V105zM26 104H29V105H30V106H29V108H30V109H29V108H28V107H27V109H26zM27 105V106H29V105zM31 104H35V105H32V106H34V107H32V108H35V109H31z" fill="#acb1ba" class="label"/>
+<path d="M80 105H81V106H83V107H84V108H83V109H81V108H83V107H81V108H80zM81 104H83V105H81zM85 105H86V106H87V107H86V108H88V109H86V108H85zM86 104H88V105H89V108H88V106H87V105H86z" fill="#acb1ba" class="label"/>
+<path d="M96 105H97V104H98V108H99V109H96V108H97V106H96zM101 104H105V106H104V107H103V109H102V107H103V106H104V105H101zM106 105H107V106H108V107H107V108H109V109H107V108H106zM107 104H109V105H110V108H109V106H108V105H107z" fill="#acb1ba" class="label"/>
+<path d="M114 104H117V105H118V106H117V107H118V108H117V109H114V108H117V107H115V106H117V105H114zM119 105H120V104H121V108H122V109H119V108H120V106H119zM124 105H125V106H126V107H125V108H127V109H125V108H124zM125 104H127V105H128V108H127V106H126V105H125z" fill="#acb1ba" class="label"/>
+<path d="M132 105H133V106H135V107H136V108H135V109H133V108H135V107H133V108H132zM133 104H135V105H133zM137 105H138V106H139V107H138V108H140V109H138V108H137zM138 104H140V105H141V108H140V106H139V105H138zM142 105H143V106H144V107H143V108H145V109H143V108H142zM143 104H145V105H146V108H145V106H144V105H143z" fill="#acb1ba" class="label"/>
+<path d="M152 105H153V104H154V108H155V109H152V108H153V106H152zM157 104H158V106H159V107H160V108H161V109H160V108H159V107H158V109H157zM159 105H160V106H159zM160 104H161V105H160z" fill="#acb1ba" class="label"/>
+<path d="M170 104H173V105H174V106H173V107H174V108H173V109H170V108H173V107H171V106H173V105H170zM175 104H176V106H177V107H178V108H179V109H178V108H177V107H176V109H175zM177 105H178V106H177zM178 104H179V105H178z" fill="#acb1ba" class="label"/>
+<path d="M188 105H189V106H191V107H192V108H191V109H189V108H191V107H189V108H188zM189 104H191V105H189zM193 104H194V106H195V107H196V108H197V109H196V108H195V107H194V109H193zM195 105H196V106H195zM196 104H197V105H196z" fill="#acb1ba" class="label"/>
+<path d="M204 105H205V104H206V108H207V109H204V108H205V106H204zM209 104H212V105H213V106H212V107H210V108H213V109H209V107H210V106H212V105H209zM214 104H215V106H216V107H217V108H218V109H217V108H216V107H215V109H214zM216 105H217V106H216zM217 104H218V105H217z" fill="#acb1ba" class="label"/>
+<path d="M222 105H223V104H224V108H225V109H222V108H223V106H222zM227 104H228V106H230V104H231V109H230V107H227zM232 104H233V106H234V107H235V108H236V109H235V108H234V107H233V109H232zM234 105H235V106H234zM235 104H236V105H235z" fill="#acb1ba" class="label"/>
+<path d="M240 105H241V104H242V108H243V109H240V108H241V106H240zM245 105H246V106H248V107H249V108H248V109H246V108H248V107H246V108H245zM246 104H248V105H246zM250 104H251V106H252V107H253V108H254V109H253V108H252V107H251V109H250zM252 105H253V106H252zM253 104H254V105H253z" fill="#acb1ba" class="label"/>
+<path d="M43 41H44V40H45V41H46V42H45V43H44V42H43zM48 40H49V39H50V43H51V44H48V43H49V41H48zM53 39H56V40H57V41H56V42H54V43H57V44H53V42H54V41H56V40H53z" fill="#acb1ba" class="label"/>
+<path d="M53 67H54V68H55V69H54V70H56V71H54V70H53zM54 66H56V67H57V70H56V68H55V67H54z" fill="#acb1ba" class="label"/>
+<path d="M43 96H46V97H43zM48 95H49V94H50V98H51V99H48V98H49V96H48zM53 94H56V95H57V96H56V97H54V98H57V99H53V97H54V96H56V95H53z" fill="#acb1ba" class="label"/>
+</g>
+<!-- eq-graph -->
+<g transform="translate(0 -190)" clip-path="url(#c1)">
+<rect x="0" y="0" width="275" height="315" fill="#262b38" class="base"/>
+<rect x="0" y="294" width="113" height="19" fill="#06090d" class="lcd"/>
+<path d="M1 294h1v19h-1zM13 294h1v19h-1zM25 294h1v19h-1zM37 294h1v19h-1zM49 294h1v19h-1zM61 294h1v19h-1zM73 294h1v19h-1zM85 294h1v19h-1zM97 294h1v19h-1zM109 294h1v19h-1zM0 303h113v1h-113z" fill="#121c22" class="grid"/>
+</g>
+<!-- eq-graph -->
+<g transform="translate(0 -190)" clip-path="url(#c2)">
+<rect x="0" y="0" width="275" height="315" fill="#262b38" class="base"/>
+<rect x="115" y="294" width="1" height="1" fill="#f0503c"/>
+<rect x="115" y="295" width="1" height="1" fill="#f0573c"/>
+<rect x="115" y="296" width="1" height="1" fill="#f0643c"/>
+<rect x="115" y="297" width="1" height="1" fill="#f1713c"/>
+<rect x="115" y="298" width="1" height="1" fill="#f1783c"/>
+<rect x="115" y="299" width="1" height="1" fill="#f17e3b"/>
+<rect x="115" y="300" width="1" height="1" fill="#f18b3b"/>
+<rect x="115" y="301" width="1" height="1" fill="#f2993b"/>
+<rect x="115" y="302" width="1" height="1" fill="#f29f3b"/>
+<rect x="115" y="303" width="1" height="1" fill="#f2a63b"/>
+<rect x="115" y="304" width="1" height="1" fill="#e0af46"/>
+<rect x="115" y="305" width="1" height="1" fill="#c9b855"/>
+<rect x="115" y="306" width="1" height="1" fill="#bdbc5d"/>
+<rect x="115" y="307" width="1" height="1" fill="#b1c164"/>
+<rect x="115" y="308" width="1" height="1" fill="#99c973"/>
+<rect x="115" y="309" width="1" height="1" fill="#81d282"/>
+<rect x="115" y="310" width="1" height="1" fill="#76d68a"/>
+<rect x="115" y="311" width="1" height="1" fill="#6ada91"/>
+<rect x="115" y="312" width="1" height="1" fill="#52e3a0"/>
+</g>
+<!-- image -->
+<g transform="translate(58 101)" clip-path="url(#c3)">
+<rect x="0" y="0" width="275" height="82" fill="#262b38" class="base"/>
+<rect x="0" y="0" width="275" height="14" fill="url(#eqexg0)"/>
+<path d="M60 3H159V4H61V12H60Z" fill="#12151c" class="shadow"/>
+<path d="M158 4H159V12H61V11H158Z" fill="#3b4358" class="rim"/>
+<rect x="61" y="4" width="97" height="7" fill="#06090d" class="lcd"/>
+</g>
+<!-- image -->
+<g transform="translate(56 101)" clip-path="url(#c4)">
+<rect x="0" y="0" width="275" height="82" fill="#262b38" class="base"/>
+<rect x="0" y="0" width="275" height="14" fill="url(#eqexg0)"/>
+<path d="M163 3H207V4H164V12H163Z" fill="#12151c" class="shadow"/>
+<path d="M206 4H207V12H164V11H206Z" fill="#3b4358" class="rim"/>
+<rect x="164" y="4" width="42" height="7" fill="#06090d" class="lcd"/>
+</g>
+<!-- slider volume -->
+<g transform="translate(264 74)" clip-path="url(#c5)">
+<rect x="0" y="0" width="275" height="82" fill="#262b38" class="base"/>
+<rect x="1" y="30" width="3" height="7" fill="#52e3a0"/>
+<rect x="2" y="32" width="1" height="3" fill="#12151c" class="shadow"/>
+</g>
+<!-- slider volume -->
+<g transform="translate(266 74)" clip-path="url(#c6)">
+<rect x="0" y="0" width="275" height="82" fill="#262b38" class="base"/>
+<rect x="4" y="30" width="3" height="7" fill="#f2a63b"/>
+<rect x="5" y="32" width="1" height="3" fill="#12151c" class="shadow"/>
+</g>
+<!-- slider volume -->
+<g transform="translate(258 83)" clip-path="url(#c7)">
+<rect x="0" y="0" width="275" height="82" fill="#262b38" class="base"/>
+<rect x="7" y="30" width="3" height="7" fill="#f0503c"/>
+<rect x="8" y="32" width="1" height="3" fill="#12151c" class="shadow"/>
+</g>
+<!-- slider balance -->
+<g transform="translate(259 83)" clip-path="url(#c8)">
+<rect x="0" y="0" width="275" height="82" fill="#262b38" class="base"/>
+<rect x="11" y="30" width="3" height="7" fill="#f2a93b" class="amber"/>
+<rect x="12" y="32" width="1" height="3" fill="#9c6214" class="amber-dark"/>
+</g>
+<!-- slider balance -->
+<g transform="translate(104 85)" clip-path="url(#c9)">
+<rect x="0" y="0" width="275" height="82" fill="#262b38" class="base"/>
+<rect x="14" y="30" width="3" height="7" fill="#f2a93b" class="amber"/>
+<rect x="15" y="32" width="1" height="3" fill="#9c6214" class="amber-dark"/>
+</g>
+<!-- slider balance -->
+<g transform="translate(106 85)" clip-path="url(#c10)">
+<rect x="0" y="0" width="275" height="82" fill="#262b38" class="base"/>
+<rect x="17" y="30" width="3" height="7" fill="#f2a93b" class="amber"/>
+<rect x="18" y="32" width="1" height="3" fill="#9c6214" class="amber-dark"/>
+</g>
+<!-- eq-graph -->
+<g transform="translate(128 -199)" clip-path="url(#c11)">
+<rect x="0" y="0" width="275" height="315" fill="#262b38" class="base"/>
+<rect x="0" y="314" width="113" height="1" fill="#acb1ba" class="label"/>
+</g>
+</svg>
