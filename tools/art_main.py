@@ -8,9 +8,12 @@ NAME = "POPAMP"
 DISPLAY = (8, 20, 97, 43)  # the clock, the vis and the clutterbar
 MARQUEE = (108, 22, 161, 17)
 KBPS, KHZ = (108, 40, 22, 13), (153, 40, 17, 13)
-MONOSTER = (210, 39, 59, 17)
-LOGO = (249, 90, 17, 16)
-RULES = (68, 85)  # the grooves above and below the position bar
+MONOSTER = (210, 40, 59, 13)  # as high as KBPS's and KHZ's, on their row
+# 4 taller than the classic 116: the volume, balance, EQ and PL are the bar's controls, a pixel taller, and the groove
+# under them, the position bar, the groove under it and the transport sit 4 lower to leave them room
+MAIN_H = 120
+LOGO = (249, 94, 17, 16)
+RULES = (72, 89)  # the grooves above and below the position bar
 COLON = (72, (30, 35))  # the clock's colon: x, rows
 
 
@@ -29,7 +32,7 @@ def logo(p, x, y, w, h):
 
 
 def main(p):
-    window(p, 0, 0, 275, 116)
+    window(p, 0, 0, 275, MAIN_H)
     title_strip(p, 0, 0, 275, NAME, True, ("min", "shade", "close"), menu=True)
     well(p, *DISPLAY)
     x, rows = COLON
@@ -155,12 +158,15 @@ def titlebar(p):
 # --- the display's indicators --------------------------------------------------------------------------
 
 
+MONO_STEREO = {"STEREO": 0, "MONO": 31}  # each word's left in the sheet, lit in the top row, dim under it
+MONO_STEREO_TOP = 3  # the words' top in each row
+
+
 def monoster(p):
     p.rect(0, 0, 58, 24, "lcd")
     for y, lit in ((0, True), (12, False)):
-        ink = "green" if lit else "green-dim"
-        centred(p, "STEREO", 0, y + 3, 29, ink)
-        centred(p, "MONO", 29, y + 3, 27, ink)
+        for word, x in MONO_STEREO.items():
+            letters(p, word, x, y + MONO_STEREO_TOP, "green" if lit else "green-dim")
 
 
 def playpaus(p):

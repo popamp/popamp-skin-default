@@ -6,8 +6,9 @@ bar per window with what the shaded window shows. Each window's buttons are on b
 places; Shade turns into Unshade while the window is shaded.
 """
 import art_controls as ctl
+from art_main import MAIN_H, MONO_STEREO, MONO_STEREO_TOP, MONOSTER
 import art_title as tb
-from parts import TITLE_H, text_width
+from parts import CELL_H, TITLE_H, text_width
 from windows import area, bar_button, frames, bar_view, element, shade_bar_pieces, shade_button, title_letters_of, toml
 
 TRANSPORT = (
@@ -49,8 +50,8 @@ def window_head(id, placement, empty_press, wheel):
 def main_window():
     v = "normal"
     e = window_head("main", "free", "move-if-easy", ["wheel_volume = 8"])
-    e += ["", "[window.normal]", "size = [275, 116]", 'cursor = "normal"', *title_letters_of("main")]
-    e += element("image", (0, TITLE_H, 275, 116 - TITLE_H), v, normal=area("main", 0, TITLE_H, 275, 116 - TITLE_H))
+    e += ["", "[window.normal]", f"size = [275, {MAIN_H}]", 'cursor = "normal"', *title_letters_of("main")]
+    e += element("image", (0, TITLE_H, 275, MAIN_H - TITLE_H), v, normal=area("main", 0, TITLE_H, 275, MAIN_H - TITLE_H))
     e += element("drag", (0, 0, 275, TITLE_H), v, double="toggle-windowshade", cursor="titlebar")
     e += clutter_bar(v)
     e += status(v)
@@ -60,11 +61,10 @@ def main_window():
                  tip="Song Title (right-click for options)", menu="song-title")  # fmt: skip
     e += element("text", (111, 43, 15, 6), v, text="kbps")
     e += element("text", (156, 43, 10, 6), v, text="khz")
-    e += element("image", (239, 41, 29, 12), v, normal=area("monoster", 0, 12, 29, 12), on=area("monoster", 0, 0, 29, 12), lit="stereo")
-    e += element("image", (212, 41, 27, 12), v, normal=area("monoster", 29, 12, 27, 12), on=area("monoster", 29, 0, 27, 12), lit="mono")
+    e += mono_stereo(v)
     e += element("vis", (24, 43, 76, 16), v)
     e += element("button", (24, 43, 76, 16), v, press="cycle-vis-mode", menu="vis")
-    e += element("slider", (16, 72, ctl.POSITION_W, ctl.POSITION_H), v, value="position", track=ctl.position_track(),
+    e += element("slider", (16, 76, ctl.POSITION_W, ctl.POSITION_H), v, value="position", track=ctl.position_track(),
                  thumb=ctl.position_thumb(), live=False, show="seekable", cursor="posbar", menu="seek")  # fmt: skip
     for value, x, more in (("volume", 107, {}), ("balance", 177, {"map": "from-middle", "detent": 16})):
         (w, h), track, thumb = ctl.slider(value)
@@ -73,11 +73,11 @@ def main_window():
     # the transport's bottoms on one row, Open a pixel up from it
     for i, (name, x) in enumerate((("previous", 16), ("play", 39), ("pause", 62), ("stop", 85), ("next", 108), ("eject", 136))):
         (w, h), looks = ctl.transport(name)
-        e += element("button", (x, 106 - h - (i == 5), w, h), v, **looks, **clicks(i), menu=TRANSPORT_MENUS[i])
+        e += element("button", (x, 110 - h - (i == 5), w, h), v, **looks, **clicks(i), menu=TRANSPORT_MENUS[i])
     x = 164  # Shuffle, and Repeat right after it, as in the bar
     for name, command in (("shuffle", "toggle-shuffle"), ("repeat", "toggle-repeat")):
         (w, h), looks = ctl.toggle(name)
-        e += element("toggle", (x, 89, w, h), v, **looks, flag=name, click=command, menu=name)
+        e += element("toggle", (x, 93, w, h), v, **looks, flag=name, click=command, menu=name)
         x += w
     for name, x, flag, command in (("eq", 219, "eq-window", "toggle-eq-window"), ("playlist", 242, "playlist-window", "toggle-playlist-window")):
         (w, h), looks = ctl.toggle(name)
@@ -100,18 +100,32 @@ def _title(glyph, pressed=False):
     return {"file": f"title/{glyph}.svg", "area": [tb.BOX if pressed else 0, 0, tb.BOX, tb.BOX]}
 
 
+def mono_stereo(v, gap=4):
+    """MONO and STEREO, `gap` apart in the middle of their well, each lit while the track is."""
+    words = [(word, text_width(word)) for word in ("MONO", "STEREO")]
+    wx, wy, ww, wh = MONOSTER
+    x, y, h = wx + 1 + (ww - 2 - sum(w for _, w in words) - gap) // 2, wy + 1, wh - 2  # inside the well's rim
+    sy = MONO_STEREO_TOP - (h - CELL_H) // 2  # the sheet's row at the well's inner top, the words in its middle
+    e = []
+    for word, w in words:
+        sx = MONO_STEREO[word]
+        e += element("image", (x, y, w, h), v, normal=area("monoster", sx, 12 + sy, w, h), on=area("monoster", sx, sy, w, h), lit=word.lower())
+        x += w + gap
+    return e
+
+
 def clutter_bar(v):
     """The O A I D V buttons; A and D light up while their option is on."""
-    e = element("image", (10, 22, 8, 43), v, normal=area("titlebar", 304, 0, 8, 43))
+    e = element("image", (10, 21, 8, 41), v, normal=area("titlebar", 304, 0, 8, 41))  # inside the display's well, 21 to 61
     lit = lambda x, y, w, h: {k: area("titlebar", x, y, w, h) for k in ("pressed", "on", "on_pressed")}
     lit_button = lambda x, y, w, h: {"pressed": area("titlebar", x, y, w, h)}
-    e += element("button", (10, 22, 8, 11), v, menu_press="options", tip="Options Menu")
-    e += element("toggle", (10, 33, 8, 7), v, **lit(312, 55, 8, 7), flag="always-on-top", click="toggle-always-on-top",
+    e += element("button", (10, 21, 8, 11), v, menu_press="options", tip="Options Menu")
+    e += element("toggle", (10, 32, 8, 7), v, **lit(312, 55, 8, 7), flag="always-on-top", click="toggle-always-on-top",
                  tip="Toggle Always-On-Top")  # fmt: skip
-    e += element("button", (10, 40, 8, 7), v, **lit_button(320, 62, 8, 7), click="file-info", tip="File Info Box")
-    e += element("toggle", (10, 47, 8, 8), v, **lit(328, 69, 8, 8), flag="double-size", click="toggle-double-size",
+    e += element("button", (10, 39, 8, 7), v, **lit_button(320, 62, 8, 7), click="file-info", tip="File Info Box")
+    e += element("toggle", (10, 46, 8, 8), v, **lit(328, 69, 8, 8), flag="double-size", click="toggle-double-size",
                  tip="Toggle Doublesize Mode")  # fmt: skip
-    e += element("button", (10, 55, 8, 10), v, **lit_button(336, 77, 8, 7), menu_release="vis", tip="Visualization Menu", menu="vis")
+    e += element("button", (10, 54, 8, 8), v, **lit_button(336, 77, 8, 7), menu_release="vis", tip="Visualization Menu", menu="vis")
     return e
 
 

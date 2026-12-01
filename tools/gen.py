@@ -34,7 +34,7 @@ from kit import Picture, colour_sets, write  # noqa: E402
 
 # the sheets drawn in the classic layout: (width, height, drawing); text.svg and numbers.svg are the lettering, drawn by hand
 SHEETS = {
-    "main": (275, 116, art_main.main),
+    "main": (275, art_main.MAIN_H, art_main.main),
     "titlebar": (344, 87, art_main.titlebar),
     "monoster": (58, 24, art_main.monoster),
     "playpaus": (42, 9, art_main.playpaus),
