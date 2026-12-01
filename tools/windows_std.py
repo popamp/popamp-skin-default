@@ -7,7 +7,7 @@ places; Shade turns into Unshade while the window is shaded.
 """
 import art_title as tb
 from parts import TITLE_H, text_width
-from windows import area, bar_button, bar_view, element, shade_bar_pieces, shade_button, title_letters_of, toml
+from windows import area, bar_button, frames, bar_view, element, shade_bar_pieces, shade_button, title_letters_of, toml
 
 TRANSPORT = (
     ("previous", "back5s", "start-of-list"),
@@ -68,15 +68,15 @@ def main_window():
     e += element("image", (212, 41, 27, 12), v, normal=area("monoster", 29, 12, 27, 12), on=area("monoster", 29, 0, 27, 12), lit="mono")
     e += element("vis", (24, 43, 76, 16), v)
     e += element("button", (24, 43, 76, 16), v, press="cycle-vis-mode", menu="vis")
-    e += element("slider", (16, 72, 248, 10), v, value="position", track={"file": "posbar.svg", "first": [0, 0, 248, 10]},
+    e += element("slider", (16, 72, 248, 10), v, value="position", track=frames("posbar", (0, 0, 248, 10)),
                  thumb=buttons("posbar", (248, 0, 29, 10), (278, 0, 29, 10)), live=False, show="seekable", cursor="posbar",
                  menu="seek")  # fmt: skip
     thumb = {k: area("volume", *r) | {"offset": [0, 1]} for k, r in (("normal", (15, 422, 14, 11)), ("pressed", (0, 422, 14, 11)))}
     e += element("slider", (107, 57, 68, 13), v, value="volume",
-                 track={"file": "volume.svg", "first": [0, 0, 68, 13], "step": [0, 15], "count": 28}, thumb=thumb, cursor="volbal")  # fmt: skip
-    thumb = {k: x | {"file": "balance.svg"} for k, x in thumb.items()}
+                 track=frames("volume", (0, 0, 68, 13), step=(0, 15), count=28), thumb=thumb, cursor="volbal")  # fmt: skip
+    thumb = {k: area("balance", *r) | {"offset": [0, 1]} for k, r in (("normal", (15, 422, 14, 11)), ("pressed", (0, 422, 14, 11)))}
     e += element("slider", (177, 57, 38, 13), v, value="balance",
-                 track={"file": "balance.svg", "first": [9, 0, 38, 13], "step": [0, 15], "count": 28, "map": "from-middle"},
+                 track=frames("balance", (9, 0, 38, 13), step=(0, 15), count=28, map="from-middle"),
                  thumb=thumb, detent=16, cursor="volbal")  # fmt: skip
     places = ((16, 88, 23, 18), (39, 88, 23, 18), (62, 88, 23, 18), (85, 88, 23, 18), (108, 88, 22, 18), (136, 89, 22, 16))
     for i, (x, y, w, h) in enumerate(places):
@@ -145,7 +145,7 @@ def main_shade_bar():
     e += element("image", (167, 2, 59, 10), t, normal=strip(167, 59, 10))
     e += element("image", (226, 4, 17, 7), t, normal=strip(226, 17, 7, 4))
     e += element("text", (130, 4, 25, 6), t, text="short-time", hide="stopped")
-    e += element("slider", (226, 4, 17, 7), t, value="position", track={"file": "titlebar.svg", "first": [0, 36, 17, 7]},
+    e += element("slider", (226, 4, 17, 7), t, value="position", track=frames("titlebar", (0, 36, 17, 7)),
                  thumb={"normal": area("titlebar", 20, 36, 3, 7)}, live=False, show="seekable", cursor="wsposbar")  # fmt: skip
     spots = ((169, 8), (177, 10), (187, 10), (197, 9), (206, 8), (216, 9))
     for i, (x, w) in enumerate(spots):
@@ -171,9 +171,10 @@ def eq_window():
     for value, x in [("preamp", 21)] + [(f"eq-band-{i + 1}", 78 + 18 * i) for i in range(10)]:
         thumb = {k: area("eqmain", 0, y, 11, 11) | {"offset": [1, 0]} for k, y in (("normal", 164), ("pressed", 176))}
         e += element("slider", (x, 38, 14, 63), v, value=value, vertical=True,
-                     track={"file": "eqmain.svg", "first": [13, 164, 14, 63], "step": [15, 65], "count": 28, "per_row": 14, "map": "falling"},
+                     track=frames("eqmain", (13, 164, 14, 63), step=(15, 65), count=28, per_row=14, map="falling"),
                      thumb=thumb, reset=31, wheel_step=-2, cursor="eqslid", menu="eq-presets")  # fmt: skip
-    e += element("eq-graph", (86, 17, 113, 19), v)
+    e += element("eq-graph", (86, 17, 113, 19), v, ground=area("eqmain", 0, 294, 113, 19), line=area("eqmain", 115, 294, 1, 19),
+                 preamp=area("eqmain", 0, 314, 113, 1))
     e += ["", "[window.shade]", "size = [275, 14]", 'cursor = "eqnormal"', 'shade_bar = "eq"']
     e += shade_button(12, "toggle-eq-shade")
     e += bar_button("close", 2, click="toggle-eq-window", cursor="eqclose")

@@ -8,9 +8,20 @@ The pictures were written by a program, not drawn by a designer, so the
 files are more complicated than the skin needs. Fork it and redraw it.
 
 Popamp's own skin, the one the player starts with and where every other
-skin takes what it leaves out. It draws every classic sheet in SVG, so it
-is also a complete example of the
+skin takes what it leaves out. It is a complete example of the
 [vector skin format](https://github.com/popamp/popamp/blob/main/docs/skin-format.md).
+
+## Its files
+
+- `skin.toml`: the windows, their elements and the colour sets.
+- `main.svg`, `equalizer.svg`, `playlist.svg`: the pieces of the main
+  window, the equalizer and the playlist, each piece once, under a comment
+  naming the element that shows it. The library and the bar view reuse
+  pieces of them.
+- `title/`: the shared title bar, its buttons and the windows' names.
+- `bar/`, `ml/`, `plugin/`: the bar view, the media library and the frame
+  of plug-in windows.
+- `text.svg`, `numbers.svg`: the lettering and the play time's digits.
 
 Besides the classic windows it has a bar view of the main window (the main
 menu's Toolbar mode), a media library window with its own title, and
@@ -26,8 +37,11 @@ The SVG files and `skin.toml` are written by `tools/gen.py`
 (`python3 -I -B tools/gen.py`). Every window is put together from the
 same parts in `tools/parts.py`: one panel and edge, one title strip with
 one set of title buttons, where only the window's name differs, one kind
-of button, well and thumb. `text.svg` and `numbers.svg`, the lettering,
-are drawn by hand and the script reads its letters from `text.svg`.
+of button, well and thumb. The main window, the equalizer and the
+playlist are drawn in memory on sheets in the classic layout, and
+`tools/atlas.py` copies into `main.svg`, `equalizer.svg` and
+`playlist.svg` only the pieces that `skin.toml` names. `text.svg` and `numbers.svg`, the lettering, are drawn
+by hand and the script reads its letters from `text.svg`.
 
 ![Popamp Default: main window, equalizer and playlist in the tinted colour sets, and the bar below](preview.png)
 

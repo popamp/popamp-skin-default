@@ -6,6 +6,7 @@ from art_main import STATES
 import art_ml as ml
 import art_plugin as pg
 import art_title as tb
+from atlas import Atlas
 from parts import TITLE_H, text_width
 
 
@@ -22,14 +23,22 @@ def toml(v):
 def element(kind, place, view="bar", **keys):
     """One element as TOML; a place with a text in it is `edges`, else `rect`. `view` is the window's view
     it is in, or the whole table name for one elsewhere (a shade bar's)."""
+    ATLAS.label(" ".join([kind, *(str(keys[k]) for k in ("value", "flag", "click", "menu_press", "text", "show") if k in keys)]))
     where = "edges" if any(isinstance(v, str) for v in place) else "rect"
     table = view if "." in view else f"window.{view}.element"
     return ["", f"[[{table}]]", f'type = "{kind}"', f"{where} = {toml(list(place))}",
             *(f"{k} = {toml(v)}" for k, v in keys.items())]  # fmt: skip
 
 
+ATLAS = Atlas()  # where the classic sheets' pieces go in the windows' own files
+
+
 def area(sheet, x, y, w, h):
-    return {"file": f"{sheet}.svg", "area": [x, y, w, h]}
+    return ATLAS.area(sheet, x, y, w, h)
+
+
+def frames(sheet, first, **keys):
+    return ATLAS.frames(sheet, first, **keys)
 
 
 def end(x):

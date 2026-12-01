@@ -7,6 +7,10 @@ panel and edge, one title strip with one set of title buttons, where only
 the window's name differs, one kind of button, well and thumb. text.svg and
 numbers.svg are the skin's lettering and are drawn by hand; the rest is
 written here. Running it again gives the same files.
+
+The main window, the equalizer and the playlist are drawn here on sheets in
+the classic layout, which are not written out: main.svg, equalizer.svg and
+playlist.svg hold only the pieces of them the skin shows (tools/atlas.py).
 """
 import os
 import sys
@@ -22,9 +26,9 @@ import art_plugin  # noqa: E402
 import art_title  # noqa: E402
 import windows  # noqa: E402
 import windows_std  # noqa: E402
-from kit import Picture, colour_sets  # noqa: E402
+from kit import Picture, colour_sets, write  # noqa: E402
 
-# sheet: (width, height, drawing); text.svg and numbers.svg are the lettering, drawn by hand
+# the sheets drawn in the classic layout: (width, height, drawing); text.svg and numbers.svg are the lettering, drawn by hand
 SHEETS = {
     "main": (275, 116, art_main.main),
     "cbuttons": (136, 36, art_main.cbuttons),
@@ -62,8 +66,8 @@ VIS = [
 
 
 def skin_toml():
-    lines = [META, *colour_sets(), "", "[sheets]"]
-    lines += [f'{name} = "{name}.svg"' for name in (*SHEETS, *LETTERING)]
+    lines = [META, *colour_sets(), "", "# The lettering of the small texts and the play time.", "[sheets]"]
+    lines += [f'{name} = "{name}.svg"' for name in LETTERING]
     lines += ["", "[playlist]", *(f'{k} = "{c}"' for k, c in PLAYLIST.items())]
     lines += ["", "[vis]", "colors = ["]
     lines += ["    " + ", ".join(f'"{c}"' for c in VIS[i : i + 8]) + "," for i in range(0, 24, 8)]
@@ -78,9 +82,19 @@ def draw(path, w, h, art):
     p.save(path)
 
 
+def sheet(name, w, h, art):
+    """A classic sheet, drawn to cut pieces from."""
+    p = Picture(w, h, name.replace("_", ""))
+    art(p)
+    return p
+
+
 def build(out):
-    for name, (w, h, art) in SHEETS.items():
-        draw(os.path.join(out, f"{name}.svg"), w, h, art)
+    sheets = {name: sheet(name, w, h, art) for name, (w, h, art) in SHEETS.items()}
+    skin_toml()  # the first pass: which pieces of the sheets the windows show
+    windows.ATLAS.pack()
+    for name, text in windows.ATLAS.svgs(sheets).items():
+        write(os.path.join(out, f"{name}.svg"), text)
     for name, (w, h, art) in art_bar.PICTURES.items():
         draw(os.path.join(out, "bar", f"{name}.svg"), w, h, art)
     for name, (w, h, art) in art_ml.PICTURES.items():

@@ -142,9 +142,8 @@ def title_button(p, x, y, glyph, pressed=False, size=BOX):
     d = press(pressed)
     if glyph == "close":
         a, b = 2.5, size - 2.5
-        p.body.append(f'<g transform="translate({x + d} {y + d})">')
-        p.line(f"M{a} {a}L{b} {b}M{b} {a}L{a} {b}", "ink", 1.2 * size / BOX)
-        p.body.append("</g>")
+        X, Y = x + d, y + d
+        p.line(f"M{X + a} {Y + a}L{X + b} {Y + b}M{X + b} {Y + a}L{X + a} {Y + b}", "ink", 1.2 * size / BOX)
         return
     rects = menu_glyph(size) if glyph == "menu" else GLYPHS[glyph]
     p.path("".join(f"M{x + gx + d} {y + gy + d}h{gw}v{gh}h{-gw}z" for gx, gy, gw, gh in rects), "ink")

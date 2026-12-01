@@ -8,6 +8,7 @@ every set.
 """
 import colorsys
 import os
+import re
 
 from base16 import SCHEMES
 
@@ -188,8 +189,11 @@ class Gradient:
 
 
 class Picture:
-    def __init__(self, w, h):
+    """A drawing; each shape is kept with its bounding box, so that an Atlas can take the ones in an area."""
+
+    def __init__(self, w, h, ids=""):
         self.w, self.h = w, h
+        self.prefix = ids  # before the gradients' ids, so two pictures' gradients can share one file
         self.defs, self.body, self.ids = [], [], {}
 
     def paint(self, p):
@@ -198,32 +202,75 @@ class Picture:
             return f'fill="{fill}"{cls}'
         key = (p.top, p.bottom)
         if key not in self.ids:
-            gid = self.ids[key] = f"g{len(self.ids)}"
+            gid = self.ids[key] = f"{self.prefix}g{len(self.ids)}"
             stops = [f'<stop offset="{offset}" stop-color="{colour(role)[0]}"{suffixed(role, "stop")}/>' for offset, role in ((0, p.top), (1, p.bottom))]
             self.defs.append(f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1">{"".join(stops)}</linearGradient>')
         return f'fill="url(#{self.ids[key]})"'
 
     def rect(self, x, y, w, h, paint):
         if w > 0 and h > 0:
-            self.body.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {self.paint(paint)}/>')
+            self.body.append(((x, y, x + w, y + h), f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {self.paint(paint)}/>'))
 
     def path(self, d, paint):
         if d:
-            self.body.append(f'<path d="{d}" {self.paint(paint)}/>')
+            self.body.append((path_box(d), f'<path d="{d}" {self.paint(paint)}/>'))
 
     def line(self, d, role, width=1):
         """A stroked outline, for the few shapes that are lines."""
-        self.body.append(f'<path d="{d}" fill="none" stroke="{colour(role)[0]}" stroke-width="{width}"{suffixed(role, "stroke")}/>')
+        x0, y0, x1, y1 = path_box(d)
+        box = (x0 - width, y0 - width, x1 + width, y1 + width)
+        self.body.append((box, f'<path d="{d}" fill="none" stroke="{colour(role)[0]}" stroke-width="{width}"{suffixed(role, "stroke")}/>'))
+
+    def inside(self, x, y, w, h):
+        """The shapes that reach into the area."""
+        return [text for (x0, y0, x1, y1), text in self.body if x0 < x + w and x1 > x and y0 < y + h and y1 > y]
 
     def svg(self):
-        head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
-        defs = f"<defs>\n{chr(10).join(self.defs)}\n</defs>\n" if self.defs else ""
-        return f"{head}\n{defs}" + "\n".join(self.body) + "\n</svg>\n"
+        return document(self.w, self.h, self.defs, [text for _, text in self.body])
 
     def save(self, path):
-        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(self.svg())
+        write(path, self.svg())
+
+
+def document(w, h, defs, body):
+    head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
+    defs = f"<defs>\n{chr(10).join(defs)}\n</defs>\n" if defs else ""
+    return f"{head}\n{defs}" + "\n".join(body) + "\n</svg>\n"
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def path_box(d):
+    """The bounding box of an outline of straight lines (M, L, H, V and Z, either case)."""
+    tokens = re.findall(r"[MLHVZmlhvz]|-?\d*\.?\d+", d)
+    xs, ys, x, y, start, cmd, i = [], [], 0.0, 0.0, (0.0, 0.0), "M", 0
+    while i < len(tokens):
+        t = tokens[i]
+        if t.isalpha():
+            cmd, i = t, i + 1
+            if cmd in "Zz":
+                x, y = start
+            continue
+        rel = cmd.islower()
+        if cmd in "MmLl":
+            nx, ny = float(tokens[i]), float(tokens[i + 1])
+            x, y = (x + nx, y + ny) if rel else (nx, ny)
+            if cmd in "Mm":
+                start, cmd = (x, y), ("l" if rel else "L")
+            i += 2
+        elif cmd in "Hh":
+            x, i = (x + float(t) if rel else float(t)), i + 1
+        elif cmd in "Vv":
+            y, i = (y + float(t) if rel else float(t)), i + 1
+        else:
+            raise ValueError(f"path command {cmd} in {d}")
+        xs.append(x)
+        ys.append(y)
+    return (min(xs), min(ys), max(xs), max(ys))
 
 
 def suffixed(role, kind):
